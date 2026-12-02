@@ -1,18 +1,17 @@
 ﻿using System.Net;
-using System.Net.Mail;
+using System.Net.Http.Headers;
 using System.Text;
+using System.Text.Json;
 using Microsoft.Extensions.Options;
 using TurczeZWiktoria.Models;
 
 namespace TurczeZWiktoria.Services;
 
-public class SmtpSettings
+public class ResendSettings
 {
-    public string Host { get; set; } = "smtp.gmail.com";
-    public int Port { get; set; } = 587;
-    public string Username { get; set; } = string.Empty;
-    public string Password { get; set; } = string.Empty;
-    public string TutorEmail { get; set; } = string.Empty;
+    public string ApiKey { get; set; } = string.Empty;
+    public string FromEmail { get; set; } = "kontakt@turkcezwiktoria.pl";
+    public string TutorEmail { get; set; } = "trwiktoria71@gmail.com";
     public string SenderName { get; set; } = "Türkçe z Wiktorią";
     public string BlikPhone { get; set; } = "+48 780 103 523";
 }
@@ -23,27 +22,58 @@ public interface IEmailNotificationService
     Task SendPaymentConfirmedAsync(Booking booking);
 }
 
-public class SmtpEmailNotificationService : IEmailNotificationService
+public class ResendEmailNotificationService : IEmailNotificationService
 {
-    private readonly SmtpSettings _settings;
-    private readonly ILogger<SmtpEmailNotificationService> _logger;
+    private readonly HttpClient _httpClient;
+    private readonly ResendSettings _settings;
+    private readonly ILogger<ResendEmailNotificationService> _logger;
 
-    public SmtpEmailNotificationService(IOptions<SmtpSettings> settings, ILogger<SmtpEmailNotificationService> logger)
+    public ResendEmailNotificationService(
+        HttpClient httpClient,
+        IOptions<ResendSettings> settings,
+        ILogger<ResendEmailNotificationService> logger)
     {
+        _httpClient = httpClient;
         _settings = settings.Value;
         _logger = logger;
+
+        _httpClient.BaseAddress = new Uri("https://api.resend.com/");
+        _httpClient.Timeout = TimeSpan.FromSeconds(15);
     }
 
-    private SmtpClient CreateClient()
+    private async Task SendSingleEmailAsync(string to, string subject, string htmlBody)
     {
-        return new SmtpClient(_settings.Host, _settings.Port)
+        if (string.IsNullOrWhiteSpace(_settings.ApiKey))
         {
-            EnableSsl = true,
-            DeliveryMethod = SmtpDeliveryMethod.Network,
-            UseDefaultCredentials = false,
-            Timeout = 10000,
-            Credentials = new NetworkCredential(_settings.Username, _settings.Password)
+            _logger.LogWarning("Resend__ApiKey tanımlanmamış; e-posta gönderimi atlandı.");
+            return;
+        }
+
+        var fromFormatted = $"{_settings.SenderName} <{_settings.FromEmail}>";
+        var payload = new
+        {
+            from = fromFormatted,
+            to = new[] { to },
+            subject,
+            html = htmlBody
         };
+
+        using var request = new HttpRequestMessage(HttpMethod.Post, "emails");
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _settings.ApiKey.Trim());
+        request.Content = new StringContent(
+            JsonSerializer.Serialize(payload),
+            Encoding.UTF8,
+            "application/json");
+
+        using var response = await _httpClient.SendAsync(request);
+        var responseBody = await response.Content.ReadAsStringAsync();
+
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new HttpRequestException($"Resend API hatası ({(int)response.StatusCode}): {responseBody}");
+        }
+
+        _logger.LogInformation("Resend üzerinden e-posta gönderildi -> {To} ({Subject})", to, subject);
     }
 
     public async Task SendBookingConfirmationAsync(IReadOnlyList<Booking> bookings)
@@ -51,16 +81,8 @@ public class SmtpEmailNotificationService : IEmailNotificationService
         if (bookings.Count == 0)
             return;
 
-        if (string.IsNullOrWhiteSpace(_settings.Username) || string.IsNullOrWhiteSpace(_settings.Password))
-        {
-            _logger.LogWarning("SMTP ayarları tanımlanmamış; e-posta gönderimi atlandı.");
-            return;
-        }
-
         try
         {
-            using var client = CreateClient();
-            var fromAddress = new MailAddress(_settings.Username, _settings.SenderName);
             var first = bookings[0];
 
             var slotsRowsHtml = new StringBuilder();
@@ -78,7 +100,7 @@ public class SmtpEmailNotificationService : IEmailNotificationService
 
             var tutorTarget = !string.IsNullOrWhiteSpace(_settings.TutorEmail)
                 ? _settings.TutorEmail
-                : _settings.Username;
+                : _settings.FromEmail;
 
             var tutorHtml = $"""
                 <div style="font-family:'Segoe UI',Arial,sans-serif;background:#fff1f2;padding:24px;">
@@ -127,16 +149,10 @@ public class SmtpEmailNotificationService : IEmailNotificationService
                 </div>
                 """;
 
-            var tutorMail = new MailMessage
-            {
-                From = fromAddress,
-                Subject = $"🔔 Nowa rezerwacja (oczekuje na BLIK): {first.StudentName} ({bookings.Count} lekcji)",
-                Body = tutorHtml,
-                IsBodyHtml = true
-            };
-            tutorMail.To.Add(tutorTarget);
-            await client.SendMailAsync(tutorMail);
-            _logger.LogInformation("Eğitmen bilgilendirme maili gönderildi: {TutorTarget}", tutorTarget);
+            await SendSingleEmailAsync(
+                tutorTarget,
+                $"🔔 Nowa rezerwacja (oczekuje na BLIK): {first.StudentName} ({bookings.Count} lekcji)",
+                tutorHtml);
 
             if (!string.IsNullOrWhiteSpace(first.StudentEmail))
             {
@@ -177,21 +193,15 @@ public class SmtpEmailNotificationService : IEmailNotificationService
                     </div>
                     """;
 
-                var studentMail = new MailMessage
-                {
-                    From = fromAddress,
-                    Subject = "⏳ Wstępna rezerwacja lekcji tureckiego — Türkçe z Wiktorią",
-                    Body = studentHtml,
-                    IsBodyHtml = true
-                };
-                studentMail.To.Add(first.StudentEmail);
-                await client.SendMailAsync(studentMail);
-                _logger.LogInformation("Öğrenci BLIK bilgilendirme maili gönderildi: {StudentEmail}", first.StudentEmail);
+                await SendSingleEmailAsync(
+                    first.StudentEmail,
+                    "⏳ Wstępna rezerwacja lekcji tureckiego — Türkçe z Wiktorią",
+                    studentHtml);
             }
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Rezervasyon e-postası gönderilirken hata oluştu ({Host}:{Port})", _settings.Host, _settings.Port);
+            _logger.LogError(ex, "Resend üzerinden rezervasyon e-postası gönderilirken hata oluştu.");
         }
     }
 
@@ -200,16 +210,8 @@ public class SmtpEmailNotificationService : IEmailNotificationService
         if (string.IsNullOrWhiteSpace(booking.StudentEmail))
             return;
 
-        if (string.IsNullOrWhiteSpace(_settings.Username) || string.IsNullOrWhiteSpace(_settings.Password))
-        {
-            _logger.LogWarning("SMTP ayarları tanımlanmamış; onay e-postası atlandı.");
-            return;
-        }
-
         try
         {
-            using var client = CreateClient();
-            var fromAddress = new MailAddress(_settings.Username, _settings.SenderName);
             var endTime = booking.StartTime.AddMinutes(booking.DurationMinutes);
 
             var confirmedHtml = $"""
@@ -234,20 +236,14 @@ public class SmtpEmailNotificationService : IEmailNotificationService
                 </div>
                 """;
 
-            var mail = new MailMessage
-            {
-                From = fromAddress,
-                Subject = $"✅ Lekcja potwierdzona ({booking.BookingDate:dd.MM.yyyy} {booking.StartTime:HH:mm}) — Türkçe z Wiktorią",
-                Body = confirmedHtml,
-                IsBodyHtml = true
-            };
-            mail.To.Add(booking.StudentEmail);
-            await client.SendMailAsync(mail);
-            _logger.LogInformation("Ödeme onay e-postası gönderildi: {StudentEmail}", booking.StudentEmail);
+            await SendSingleEmailAsync(
+                booking.StudentEmail,
+                $"✅ Lekcja potwierdzona ({booking.BookingDate:dd.MM.yyyy} {booking.StartTime:HH:mm}) — Türkçe z Wiktorią",
+                confirmedHtml);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Ödeme onay e-postası gönderilirken hata oluştu ({Host}:{Port})", _settings.Host, _settings.Port);
+            _logger.LogError(ex, "Resend üzerinden ödeme onay e-postası gönderilirken hata oluştu.");
         }
     }
 }

@@ -9,8 +9,8 @@ builder.Services.AddRazorPages();
 builder.Services.AddDbContext<TutoringDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-builder.Services.Configure<SmtpSettings>(builder.Configuration.GetSection("SmtpSettings"));
-builder.Services.AddScoped<IEmailNotificationService, SmtpEmailNotificationService>();
+builder.Services.Configure<ResendSettings>(builder.Configuration.GetSection("ResendSettings"));
+builder.Services.AddHttpClient<IEmailNotificationService, ResendEmailNotificationService>();
 
 var app = builder.Build();
 
