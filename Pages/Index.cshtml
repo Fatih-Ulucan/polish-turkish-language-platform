@@ -1,0 +1,858 @@
+﻿@page
+@model TurczeZWiktoria.Pages.IndexModel
+@using TurczeZWiktoria.Models
+@{
+    ViewData["Title"] = "Türkçe z Wiktorią — Język turecki bez stresu";
+    var messengerUrl = "https://m.me/wika.andziak";
+    var gmailUrl = "mailto:trwiktoria71@gmail.com";
+    var heroImgSrc = "/images/wiktoria-hero.jpg";
+    var aboutImgSrc = "/images/wiktoria-about.jpg";
+    var vibeImgSrc = "/images/turkey-vibe.jpg";
+    var plCulture = new System.Globalization.CultureInfo("pl-PL");
+    var weekStart = Model.WeekDays.FirstOrDefault();
+    var weekEnd = Model.WeekDays.LastOrDefault();
+}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<style>
+    :root {
+        --trpl-red: #c8102e;
+        --trpl-red-dark: #9e0b22;
+        --trpl-red-soft: #fff1f2;
+        --trpl-border: #fecdd3;
+        --trpl-ink: #18181b;
+    }
+    body {
+        background: linear-gradient(180deg, #ffffff 0%, #fffafa 55%, #fff1f2 100%) !important;
+        color: var(--trpl-ink);
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+    .nav-trpl {
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(10px);
+        border-bottom: 3px solid var(--trpl-red);
+    }
+    .trpl-card {
+        background: #ffffff;
+        border: 1px solid var(--trpl-border);
+        border-radius: 1.25rem;
+        box-shadow: 0 10px 28px rgba(200, 16, 46, 0.06);
+    }
+    .trpl-card-popular {
+        background: linear-gradient(180deg, #fff5f5 0%, #ffffff 100%);
+        border: 2px solid var(--trpl-red);
+        border-radius: 1.25rem;
+        box-shadow: 0 14px 34px rgba(200, 16, 46, 0.16);
+    }
+    .btn-trpl {
+        background-color: var(--trpl-red);
+        border-color: var(--trpl-red);
+        color: #ffffff;
+    }
+    .btn-trpl:hover, .btn-trpl:focus {
+        background-color: var(--trpl-red-dark);
+        border-color: var(--trpl-red-dark);
+        color: #ffffff;
+    }
+    .btn-outline-trpl {
+        border-color: var(--trpl-red);
+        color: var(--trpl-red);
+        background-color: #ffffff;
+    }
+    .btn-outline-trpl:hover {
+        background-color: var(--trpl-red);
+        color: #ffffff;
+    }
+    .btn-slot-booked {
+        background-color: #cbd5e1;
+        border-color: #94a3b8;
+        color: #475569;
+        cursor: not-allowed;
+    }
+    .btn-slot-selected {
+        background-color: #1e293b !important;
+        border-color: #0f172a !important;
+        color: #ffffff !important;
+        box-shadow: 0 0 0 2px rgba(30, 41, 59, 0.25);
+    }
+    .trpl-badge {
+        background-color: var(--trpl-red-soft);
+        color: var(--trpl-red);
+        border: 1px solid var(--trpl-border);
+    }
+    .trpl-photo {
+        border: 3px solid var(--trpl-red);
+        border-radius: 1.5rem;
+        object-fit: cover;
+        box-shadow: 0 16px 36px rgba(24, 24, 27, 0.14);
+    }
+    .trpl-quote-box {
+        background: rgba(255, 255, 255, 0.95);
+        border: 1px solid var(--trpl-border);
+        border-left: 4px solid var(--trpl-red);
+        color: var(--trpl-ink);
+        border-radius: 0.9rem;
+    }
+    .trpl-bottom-bar {
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(10px);
+        border-top: 2px solid var(--trpl-red);
+    }
+    .text-trpl-red {
+        color: var(--trpl-red);
+    }
+    .schedule-grid-wrap {
+        max-height: 460px;
+        overflow-y: auto;
+        border: 1px solid var(--trpl-border);
+        border-radius: 1rem;
+    }
+</style>
+
+<div class="pb-5 mb-5">
+    <nav class="navbar navbar-expand-lg navbar-light nav-trpl sticky-top py-3">
+        <div class="container">
+            <a class="navbar-brand fw-bold d-flex align-items-center gap-2 text-dark" href="#">
+                <span class="badge bg-danger text-white rounded-pill px-2 py-1">PL • TR</span>
+                <span>Türkçe z Wiktorią</span>
+            </a>
+
+            <div class="d-flex align-items-center gap-2 order-lg-2">
+                <div class="btn-group btn-group-sm" role="group" aria-label="Language switcher" id="langSwitcher">
+                    <button type="button" class="btn btn-trpl fw-bold lang-btn" data-lang="pl">
+                        <i class="bi bi-globe2 me-1"></i>PL
+                    </button>
+                    <button type="button" class="btn btn-outline-trpl lang-btn" data-lang="en">
+                        EN
+                    </button>
+                    <button type="button" class="btn btn-outline-trpl lang-btn" data-lang="tr">
+                        TR
+                    </button>
+                </div>
+                <button class="navbar-toggler ms-2" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+            </div>
+
+            <div class="collapse navbar-collapse order-lg-1" id="mainNav">
+                <ul class="navbar-nav mx-auto gap-lg-3 fw-medium">
+                    <li class="nav-item"><a class="nav-link text-dark" href="#o-mnie" data-i18n="nav_about">O mnie</a></li>
+                    <li class="nav-item"><a class="nav-link text-dark" href="#jak-pracujemy" data-i18n="nav_how">Jak pracujemy</a></li>
+                    <li class="nav-item"><a class="nav-link text-dark" href="#dlaczego-warto" data-i18n="nav_why">Dlaczego warto</a></li>
+                    <li class="nav-item"><a class="nav-link text-dark" href="#cennik" data-i18n="nav_pricing">Cennik</a></li>
+                    <li class="nav-item"><a class="nav-link text-dark" href="#rezerwacja" data-i18n="nav_booking">Rezerwacja</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <header class="container py-5">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <span class="badge trpl-badge rounded-pill px-3 py-2 mb-3 fw-semibold" data-i18n="hero_badge">
+                    LEKCJE TURECKIEGO ONLINE • 1 NA 1
+                </span>
+                <h1 class="display-4 fw-bold lh-sm text-dark" data-i18n="hero_title">
+                    Język turecki bez stresu i wkuwania na pamięć.
+                </h1>
+                <p class="lead text-secondary mt-3" data-i18n="hero_desc">
+                    Nie musisz mieć żadnej wiedzy na start. Napisz do mnie na Messengerze lub zarezerwuj dogodny termin –
+                    pogadamy o Twoich celach i dobierzemy wygodny czas na pierwszą lekcję.
+                </p>
+                <div class="d-flex flex-wrap gap-3 mt-4">
+                    <a href="#rezerwacja" class="btn btn-trpl fw-bold btn-lg px-4 rounded-pill" data-i18n="hero_cta_primary">
+                        Zarezerwuj lekcję
+                    </a>
+                    <a href="#cennik" class="btn btn-outline-trpl fw-semibold btn-lg px-4 rounded-pill" data-i18n="hero_cta_secondary">
+                        Zobacz cennik
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-5 text-center">
+                <div class="position-relative d-inline-block w-100">
+                    <img src="@heroImgSrc" alt="Wiktoria" class="img-fluid trpl-photo" style="max-height: 440px; width: 100%;" />
+                    <div class="trpl-quote-box px-3 py-2 position-absolute bottom-0 start-50 translate-middle-x mb-3 w-75">
+                        <small class="fw-semibold text-trpl-red" data-i18n="hero_quote">„Język uchodzący za trudny potrafi być zaskakująco logiczny — gdy złapiesz właściwy trop.”</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section id="o-mnie" class="container py-5">
+        <div class="trpl-card p-4 p-lg-5">
+            <div class="row g-4 align-items-center">
+                <div class="col-lg-5 text-center">
+                    <img src="@aboutImgSrc" alt="Wiktoria" class="img-fluid trpl-photo" style="max-height: 460px; width: 100%;" />
+                </div>
+                <div class="col-lg-7">
+                    <span class="text-trpl-red fw-bold text-uppercase small" data-i18n="about_kicker">O MNIE</span>
+                    <h2 class="fw-bold mt-1 mb-3 text-dark" data-i18n="about_title">Cześć! Jestem Wiktoria</h2>
+                    <p class="text-secondary lh-lg" data-i18n="about_body">
+                        Pokażę Ci, że turecki wcale nie jest tak trudny, jak mogłoby się wydawać. Nie uczymy się tutaj suchych regułek na pamięć. Od samego początku stawiamy na żywy język, praktyczne zwroty i swobodną rozmowę w przyjaznej atmosferze – takiej, w której nie boisz się popełniać błędów. Dopasowuję tempo i materiały do Ciebie, niezależnie od tego, czy uczysz się z pasji do tureckich seriali, przed wyjazdem na wakacje, czy planujesz przeprowadzkę.
+                    </p>
+
+                    <h3 class="h5 fw-bold text-trpl-red mt-4 mb-3" data-i18n="for_whom_title">To może być o Tobie, jeśli:</h3>
+                    <div class="d-grid gap-2 text-dark">
+                        <div class="d-flex align-items-start gap-2">
+                            <i class="bi bi-check-circle-fill text-trpl-red mt-1"></i>
+                            <span data-i18n="for_whom_1">lecisz na wakacje i chcesz powiedzieć coś więcej niż merhaba i teşekkür ederim,</span>
+                        </div>
+                        <div class="d-flex align-items-start gap-2">
+                            <i class="bi bi-check-circle-fill text-trpl-red mt-1"></i>
+                            <span data-i18n="for_whom_2">wciągnęły Cię tureckie seriale i chcesz łapać zwroty oraz emocje bez napisów,</span>
+                        </div>
+                        <div class="d-flex align-items-start gap-2">
+                            <i class="bi bi-check-circle-fill text-trpl-red mt-1"></i>
+                            <span data-i18n="for_whom_3">masz tureckiego partnera, znajomych lub planujesz wyjazd / przeprowadzkę,</span>
+                        </div>
+                        <div class="d-flex align-items-start gap-2">
+                            <i class="bi bi-check-circle-fill text-trpl-red mt-1"></i>
+                            <span data-i18n="for_whom_4">próbowałeś/aś już aplikacji, ale nadal boisz się odezwać pełnym zdaniem.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="jak-pracujemy" class="container py-5">
+        <div class="text-center mb-5">
+            <span class="text-trpl-red fw-bold text-uppercase small" data-i18n="steps_kicker">JAK PRACUJEMY?</span>
+            <h2 class="fw-bold mt-1 text-dark" data-i18n="steps_title">Prosty system, który daje efekty</h2>
+        </div>
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+            <div class="col">
+                <div class="trpl-card p-4 h-100">
+                    <span class="badge bg-danger text-white fw-bold">01 / START</span>
+                    <h3 class="h5 fw-bold mt-3 text-dark" data-i18n="step_1_title">Sprawdzamy poziom</h3>
+                    <p class="small text-secondary mb-0" data-i18n="step_1_desc">
+                        Na pierwszej lekcji poznajemy się, sprawdzamy Twój start i ustalamy, co jest dla Ciebie najważniejsze.
+                    </p>
+                </div>
+            </div>
+            <div class="col">
+                <div class="trpl-card p-4 h-100">
+                    <span class="badge bg-danger text-white fw-bold">02 / PLAN</span>
+                    <h3 class="h5 fw-bold mt-3 text-dark" data-i18n="step_2_title">Ustalamy cel</h3>
+                    <p class="small text-secondary mb-0" data-i18n="step_2_desc">
+                        Wakacje, seriale, rozmowy z bliskimi czy przeprowadzka — dopasowujemy tematy pod Twoje potrzeby.
+                    </p>
+                </div>
+            </div>
+            <div class="col">
+                <div class="trpl-card p-4 h-100">
+                    <span class="badge bg-danger text-white fw-bold">03 / PRAKTYKA</span>
+                    <h3 class="h5 fw-bold mt-3 text-dark" data-i18n="step_3_title">Mówimy od 1. lekcji</h3>
+                    <p class="small text-secondary mb-0" data-i18n="step_3_desc">
+                        Zamiast suchych tabelek ćwiczysz naturalne dialogi, wymowę i zwroty używane na co dzień w Turcji.
+                    </p>
+                </div>
+            </div>
+            <div class="col">
+                <div class="trpl-card p-4 h-100">
+                    <span class="badge bg-danger text-white fw-bold">04 / UTRWALENIE</span>
+                    <h3 class="h5 fw-bold mt-3 text-dark" data-i18n="step_4_title">Autorskie materiały</h3>
+                    <p class="small text-secondary mb-0" data-i18n="step_4_desc">
+                        Po zajęciach dostajesz notatki, fiszki i nagrania, dzięki czemu łatwo utrwalasz materiał między lekcjami.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="dlaczego-warto" class="container py-5">
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-7">
+                <span class="text-trpl-red fw-bold text-uppercase small" data-i18n="why_kicker">DLACZEGO WARTO</span>
+                <h2 class="fw-bold mt-1 mb-4 text-dark" data-i18n="why_title">Nauka dopasowana do Ciebie</h2>
+                <div class="row row-cols-1 row-cols-md-2 g-3">
+                    <div class="col">
+                        <div class="trpl-card p-4 h-100">
+                            <h3 class="h6 fw-bold text-trpl-red" data-i18n="why_1_title">1. Bezstresowa atmosfera</h3>
+                            <p class="small text-secondary mb-0" data-i18n="why_1_desc">
+                                Brak ocen i szkolnej presji – błędy traktujemy jako naturalny element nauki.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="trpl-card p-4 h-100">
+                            <h3 class="h6 fw-bold text-trpl-red" data-i18n="why_2_title">2. Praktyczne materiały w cenie</h3>
+                            <p class="small text-secondary mb-0" data-i18n="why_2_desc">
+                                Otrzymujesz autorskie notatki, fiszki i nagrania, dzięki czemu nie musisz kupować drogich podręczników.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="trpl-card p-4 h-100">
+                            <h3 class="h6 fw-bold text-trpl-red" data-i18n="why_3_title">3. Indywidualny plan</h3>
+                            <p class="small text-secondary mb-0" data-i18n="why_3_desc">
+                                Skupiamy się na tym, czego naprawdę potrzebujesz (mówienie, gramatyka w praktyce, rozumienie ze słuchu).
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="trpl-card p-4 h-100">
+                            <h3 class="h6 fw-bold text-trpl-red" data-i18n="why_4_title">4. Żywy język i kultura</h3>
+                            <p class="small text-secondary mb-0" data-i18n="why_4_desc">
+                                Uczysz się zwrotów z codziennych sytuacji oraz kontekstu kulturowego, którego brakuje w zwykłych podręcznikach.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5 text-center">
+                <img src="@vibeImgSrc" alt="Turcja kultura" class="img-fluid trpl-photo" style="max-height: 410px; width: 100%;" />
+            </div>
+        </div>
+    </section>
+
+    <section id="cennik" class="container py-5">
+        <div class="text-center mb-5">
+            <span class="text-trpl-red fw-bold text-uppercase small" data-i18n="pricing_kicker">OFERTA</span>
+            <h2 class="fw-bold mt-1 text-dark" data-i18n="pricing_title">Cennik zajęć</h2>
+        </div>
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+            @foreach (var pkg in Model.Packages)
+            {
+                <div class="col">
+                    <div class="h-100 p-4 d-flex flex-column @(pkg.IsPopular ? "trpl-card-popular" : "trpl-card")">
+                        @if (pkg.IsPopular)
+                        {
+                            <span class="badge bg-danger text-white fw-bold align-self-start mb-2" data-i18n="popular_badge">
+                                Najczęściej wybierany
+                            </span>
+                        }
+                        <h3 class="h5 fw-bold text-dark" data-pkg-title="@pkg.Id">@pkg.Title</h3>
+                        <div class="text-trpl-red fw-semibold small mb-2">@pkg.DurationMinutes min</div>
+                        <div class="display-6 fw-bold my-2 text-dark">@pkg.PricePln.ToString("0") PLN</div>
+                        <p class="small text-secondary flex-grow-1" data-pkg-sub="@pkg.Id">@pkg.Subtitle</p>
+                        <a href="?SelectedDuration=@pkg.DurationMinutes&WeekOffset=@Model.WeekOffset#rezerwacja"
+                           class="btn @(pkg.IsPopular ? "btn-trpl fw-bold" : "btn-outline-trpl fw-semibold") rounded-pill mt-3"
+                           data-i18n="choose_btn">
+                            Wybieram
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+
+    <section id="rezerwacja" class="container py-5">
+        <div class="trpl-card p-4 p-lg-5">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                <div>
+                    <span class="text-trpl-red fw-bold text-uppercase small" data-i18n="booking_kicker">REZERWACJA ONLINE</span>
+                    <h2 class="fw-bold mt-1 mb-0 text-dark" data-i18n="booking_title">Wybierz długość lekcji i godzinę</h2>
+                    <div class="d-flex flex-wrap gap-3 mt-2 small">
+                        <span><span class="badge bg-danger px-2 py-1">&nbsp;</span> <span data-i18n="legend_available">Dostępna</span></span>
+                        <span><span class="badge bg-secondary px-2 py-1">&nbsp;</span> <span data-i18n="legend_booked">Zajęta</span></span>
+                        <span><span class="badge bg-dark px-2 py-1">&nbsp;</span> <span data-i18n="legend_selected">Wybrana (możesz wybrać kilka)</span></span>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <div class="btn-group btn-group-sm" role="group" aria-label="Week navigation">
+                        <a href="?SelectedDuration=@Model.SelectedDuration&WeekOffset=@(Model.WeekOffset - 1)#rezerwacja"
+                           class="btn btn-outline-trpl @(Model.WeekOffset <= 0 ? "disabled" : "")">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                        <span class="btn btn-light border text-dark fw-semibold px-3">
+                            @weekStart.ToString("dd MMM", plCulture) – @weekEnd.ToString("dd MMM yyyy", plCulture)
+                        </span>
+                        <a href="?SelectedDuration=@Model.SelectedDuration&WeekOffset=@(Model.WeekOffset + 1)#rezerwacja"
+                           class="btn btn-outline-trpl">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </div>
+
+                    <div class="btn-group btn-group-sm" role="group" aria-label="Duration selector">
+                        @foreach (var mins in new[] { 30, 45, 60 })
+                        {
+                            var active = Model.SelectedDuration == mins;
+                            <a href="?SelectedDuration=@mins&WeekOffset=@Model.WeekOffset#rezerwacja"
+                               class="btn @(active ? "btn-trpl fw-bold" : "btn-outline-trpl") px-3">
+                                @mins min
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.BookingSuccessMessage))
+            {
+                <div class="alert alert-success rounded-4">@Model.BookingSuccessMessage</div>
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.BookingErrorMessage))
+            {
+                <div class="alert alert-danger rounded-4">@Model.BookingErrorMessage</div>
+            }
+
+            <div class="schedule-grid-wrap mb-4">
+                <table class="table table-bordered align-middle text-center mb-0">
+                    <thead class="table-light sticky-top">
+                        <tr>
+                            <th style="width: 80px;" data-i18n="col_hour">Godz.</th>
+                            @foreach (var day in Model.WeekDays)
+                            {
+                                <th style="min-width: 125px;">
+                                    <div class="small text-uppercase text-trpl-red fw-bold">@day.ToString("ddd", plCulture)</div>
+                                    <div class="fw-bold text-dark">@day.ToString("dd.MM")</div>
+                                </th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var halfRow in Model.HalfHourRows)
+                        {
+                            var rowLabel = AvailableSlot.FormatMinutes(halfRow);
+                            <tr>
+                                <td class="fw-semibold small text-secondary bg-light">@rowLabel</td>
+                                @foreach (var day in Model.WeekDays)
+                                {
+                                    var subOptions = Model.QuarterSlots
+                                        .Where(c => c.Date == day && (c.StartMinutes == halfRow || c.StartMinutes == halfRow + 15))
+                                        .OrderBy(c => c.StartMinutes)
+                                        .ToList();
+
+                                    if (subOptions.Count == 0)
+                                    {
+                                        <td class="p-1 bg-white"></td>
+                                    }
+                                    else
+                                    {
+                                        <td class="p-1">
+                                            <div class="d-flex gap-1">
+                                                @foreach (var opt in subOptions)
+                                                {
+                                                    var dateIso = opt.Date.ToString("yyyy-MM-dd");
+                                                    if (opt.IsBooked)
+                                                    {
+                                                        <button type="button"
+                                                                class="btn btn-sm btn-slot-booked flex-fill rounded-3 py-1 px-1 fw-semibold"
+                                                                style="font-size: 0.78rem;"
+                                                                disabled
+                                                                title="Zajęte: @opt.StartFormatted – @opt.EndFormatted">
+                                                            @opt.StartFormatted
+                                                        </button>
+                                                    }
+                                                    else if (opt.IsAvailable)
+                                                    {
+                                                        <button type="button"
+                                                                class="btn btn-sm btn-trpl slot-choice-btn flex-fill rounded-3 py-1 px-1 fw-semibold"
+                                                                style="font-size: 0.78rem;"
+                                                                data-date="@dateIso"
+                                                                data-start="@opt.StartMinutes"
+                                                                data-end="@opt.EndMinutes"
+                                                                title="@opt.StartFormatted – @opt.EndFormatted (@opt.DurationMinutes min)"
+                                                                onclick="toggleSlot(@opt.SlotId, '@dateIso', @opt.StartMinutes, '@opt.StartFormatted', '@opt.EndFormatted', @opt.DurationMinutes)">
+                                                            @opt.StartFormatted
+                                                        </button>
+                                                    }
+                                                }
+                                            </div>
+                                        </td>
+                                    }
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <form method="post" asp-page-handler="Book" class="row g-3">
+                <input type="hidden" asp-for="SelectedSlotsJson" id="selectedSlotsJson" />
+
+                <div class="col-12">
+                    <label class="form-label fw-medium" data-i18n="form_selected_slot">Wybrane terminy (kliknij kilka godzin, aby zarezerwować pakiet)</label>
+                    <div id="selectedSlotsContainer" class="p-2 border rounded-3 bg-light d-flex flex-wrap gap-2 align-items-center" style="min-height: 44px;">
+                        <span class="text-muted small" id="noSlotPlaceholder" data-i18n="no_slot_placeholder">Kliknij czerwoną godzinę w tabeli powyżej...</span>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="StudentName" class="form-label fw-medium" data-i18n="form_name">Imię i nazwisko</label>
+                    <input asp-for="StudentName" class="form-control border-danger-subtle" required />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="StudentEmail" class="form-label fw-medium" data-i18n="form_email">E-mail</label>
+                    <input asp-for="StudentEmail" type="email" class="form-control border-danger-subtle" required />
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Goal" class="form-label fw-medium" data-i18n="form_goal">Cel nauki</label>
+                    <select asp-for="Goal" class="form-select border-danger-subtle">
+                        <option value="Wakacje / podróż" data-i18n="goal_1">Wakacje / podróż</option>
+                        <option value="Seriale i kultura" data-i18n="goal_2">Seriale i kultura</option>
+                        <option value="Bliscy / przeprowadzka" data-i18n="goal_3">Bliscy / przeprowadzka</option>
+                        <option value="Od zera / rozmowa" data-i18n="goal_4">Od zera / rozmowa</option>
+                    </select>
+                </div>
+                <div class="col-md-8">
+                    <label asp-for="Notes" class="form-label fw-medium" data-i18n="form_notes">Uwagi / Messenger</label>
+                    <input asp-for="Notes" class="form-control border-danger-subtle" />
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <button type="submit" class="btn btn-trpl fw-bold w-100 py-2 rounded-pill" data-i18n="form_submit">
+                        Potwierdź rezerwację
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <div class="fixed-bottom trpl-bottom-bar py-2">
+        <div class="container d-flex justify-content-center gap-3">
+            <a href="@messengerUrl" target="_blank" rel="noopener noreferrer" class="btn btn-trpl rounded-pill px-4 fw-semibold">
+                <i class="bi bi-messenger me-1"></i> Messenger
+            </a>
+            <a href="@gmailUrl" class="btn btn-dark rounded-pill px-4 fw-semibold">
+                <i class="bi bi-envelope-fill me-1"></i> Gmail
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    const TRANSLATIONS = {
+        pl: {
+            nav_about: "O mnie",
+            nav_how: "Jak pracujemy",
+            nav_why: "Dlaczego warto",
+            nav_pricing: "Cennik",
+            nav_booking: "Rezerwacja",
+            hero_badge: "LEKCJE TURECKIEGO ONLINE • 1 NA 1",
+            hero_title: "Język turecki bez stresu i wkuwania na pamięć.",
+            hero_desc: "Nie musisz mieć żadnej wiedzy na start. Napisz do mnie na Messengerze lub zarezerwuj dogodny termin – pogadamy o Twoich celach i dobierzemy wygodny czas na pierwszą lekcję.",
+            hero_cta_primary: "Zarezerwuj lekcję",
+            hero_cta_secondary: "Zobacz cennik",
+            hero_quote: "„Język uchodzący za trudny potrafi być zaskakująco logiczny — gdy złapiesz właściwy trop.”",
+            about_kicker: "O MNIE",
+            about_title: "Cześć! Jestem Wiktoria",
+            about_body: "Pokażę Ci, że turecki wcale nie jest tak trudny, jak mogłoby się wydawać. Nie uczymy się tutaj suchych regułek na pamięć. Od samego początku stawiamy na żywy język, praktyczne zwroty i swobodną rozmowę w przyjaznej atmosferze – takiej, w której nie boisz się popełniać błędów. Dopasowuję tempo i materiały do Ciebie, niezależnie od tego, czy uczysz się z pasji do tureckich seriali, przed wyjazdem na wakacje, czy planujesz przeprowadzkę.",
+            for_whom_title: "To może być o Tobie, jeśli:",
+            for_whom_1: "lecisz na wakacje i chcesz powiedzieć coś więcej niż merhaba i teşekkür ederim,",
+            for_whom_2: "wciągnęły Cię tureckie seriale i chcesz łapać zwroty oraz emocje bez napisów,",
+            for_whom_3: "masz tureckiego partnera, znajomych lub planujesz wyjazd / przeprowadzkę,",
+            for_whom_4: "próbowałeś/aś już aplikacji, ale nadal boisz się odezwać pełnym zdaniem.",
+            steps_kicker: "JAK PRACUJEMY?",
+            steps_title: "Prosty system, który daje efekty",
+            step_1_title: "Sprawdzamy poziom",
+            step_1_desc: "Na pierwszej lekcji poznajemy się, sprawdzamy Twój start i ustalamy, co jest dla Ciebie najważniejsze.",
+            step_2_title: "Ustalamy cel",
+            step_2_desc: "Wakacje, seriale, rozmowy z bliskimi czy przeprowadzka — dopasowujemy tematy pod Twoje potrzeby.",
+            step_3_title: "Mówimy od 1. lekcji",
+            step_3_desc: "Zamiast suchych tabelek ćwiczysz naturalne dialogi, wymowę i zwroty używane na co dzień w Turcji.",
+            step_4_title: "Autorskie materiały",
+            step_4_desc: "Po zajęciach dostajesz notatki, fiszki i nagrania, dzięki czemu łatwo utrwalasz materiał między lekcjami.",
+            why_kicker: "DLACZEGO WARTO",
+            why_title: "Nauka dopasowana do Ciebie",
+            why_1_title: "1. Bezstresowa atmosfera",
+            why_1_desc: "Brak ocen i szkolnej presji – błędy traktujemy jako naturalny element nauki.",
+            why_2_title: "2. Praktyczne materiały w cenie",
+            why_2_desc: "Otrzymujesz autorskie notatki, fiszki i nagrania, dzięki czemu nie musisz kupować drogich podręczników.",
+            why_3_title: "3. Indywidualny plan",
+            why_3_desc: "Skupiamy się na tym, czego naprawdę potrzebujesz (mówienie, gramatyka w praktyce, rozumienie ze słuchu).",
+            why_4_title: "4. Żywy język i kultura",
+            why_4_desc: "Uczysz się zwrotów z codziennych sytuacji oraz kontekstu kulturowego, którego brakuje w zwykłych podręcznikach.",
+            pricing_kicker: "OFERTA",
+            pricing_title: "Cennik zajęć",
+            popular_badge: "Najczęściej wybierany",
+            choose_btn: "Wybieram",
+            booking_kicker: "REZERWACJA ONLINE",
+            booking_title: "Wybierz długość lekcji i godzinę",
+            legend_available: "Dostępna",
+            legend_booked: "Zajęta",
+            legend_selected: "Wybrana (możesz wybrać kilka)",
+            col_hour: "Godz.",
+            form_selected_slot: "Wybrane terminy (kliknij kilka godzin, aby zarezerwować pakiet)",
+            no_slot_placeholder: "Kliknij czerwoną godzinę w tabeli powyżej...",
+            form_name: "Imię i nazwisko",
+            form_email: "E-mail",
+            form_goal: "Cel nauki",
+            goal_1: "Wakacje / podróż",
+            goal_2: "Seriale i kultura",
+            goal_3: "Bliscy / przeprowadzka",
+            goal_4: "Od zera / rozmowa",
+            form_notes: "Uwagi / Messenger",
+            form_submit: "Potwierdź rezerwację",
+            packages: {
+                "1": { title: "Lekcja próbna", sub: "Poznajemy się, sprawdzamy Twój start i ustalamy plan działania." },
+                "2": { title: "Pojedyncze zajęcia", sub: "90 PLN / lekcja — elastyczna forma nauki w Twoim tempie." },
+                "3": { title: "Pojedyncze zajęcia", sub: "100 PLN / lekcja — pełna godzina rozmowy i praktyki." },
+                "4": { title: "Pakiet Miesięczny – 4 lekcje", sub: "4 × 60 min (85 PLN / lekcja) — najczęściej wybierany na regularny start i pierwsze wyraźne efekty." }
+            }
+        },
+        en: {
+            nav_about: "About me",
+            nav_how: "How we work",
+            nav_why: "Why learn with me",
+            nav_pricing: "Pricing",
+            nav_booking: "Booking",
+            hero_badge: "ONLINE TURKISH LESSONS • 1-ON-1",
+            hero_title: "Turkish without stress or rote memorization.",
+            hero_desc: "You don't need any prior knowledge to start. Message me on Messenger or book a convenient slot – we'll talk about your goals and schedule your first lesson.",
+            hero_cta_primary: "Book a lesson",
+            hero_cta_secondary: "See pricing",
+            hero_quote: "“A language famed for being tough is surprisingly logical — once you catch the right angle.”",
+            about_kicker: "ABOUT ME",
+            about_title: "Hi! I'm Wiktoria",
+            about_body: "I'll show you that Turkish isn't as difficult as it might seem. We don't memorize dry grammar rules here. From day one, we focus on living language, practical phrases, and relaxed conversation in a friendly atmosphere where you're never afraid to make mistakes. I adapt the pace and materials to you—whether you're learning for Turkish series, an upcoming holiday, or relocation.",
+            for_whom_title: "This is for you if:",
+            for_whom_1: "you're flying on holiday and want to say more than just merhaba and teşekkür ederim,",
+            for_whom_2: "you're hooked on Turkish series and want to catch expressions and emotions without subtitles,",
+            for_whom_3: "you have a Turkish partner, friends, or plan to travel / relocate,",
+            for_whom_4: "you've already tried language apps, yet still feel shy speaking in full sentences.",
+            steps_kicker: "HOW WE WORK",
+            steps_title: "A simple system that brings results",
+            step_1_title: "Check your level",
+            step_1_desc: "In the first lesson we get to know each other, assess your starting point, and set priorities.",
+            step_2_title: "Define your goal",
+            step_2_desc: "Holidays, TV series, talking with loved ones, or moving — topics tailored to your real needs.",
+            step_3_title: "Speak from day 1",
+            step_3_desc: "Instead of dry tables, you practice natural dialogues, pronunciation, and everyday expressions.",
+            step_4_title: "Custom materials",
+            step_4_desc: "After class you get notes, flashcards, and audio recordings to reinforce what you learned.",
+            why_kicker: "WHY IT WORKS",
+            why_title: "Learning tailored to you",
+            why_1_title: "1. Stress-free atmosphere",
+            why_1_desc: "No grades or school pressure — mistakes are treated as a natural part of learning.",
+            why_2_title: "2. Practical materials included",
+            why_2_desc: "You receive custom notes, flashcards, and recordings, so there's no need for expensive textbooks.",
+            why_3_title: "3. Individual plan",
+            why_3_desc: "We focus on what you truly need (speaking, practical grammar, listening comprehension).",
+            why_4_title: "4. Living language & culture",
+            why_4_desc: "Learn everyday expressions and cultural context you won't find in standard textbooks.",
+            pricing_kicker: "OFFER",
+            pricing_title: "Lesson Pricing",
+            popular_badge: "Most popular",
+            choose_btn: "Choose",
+            booking_kicker: "ONLINE BOOKING",
+            booking_title: "Choose lesson length and time",
+            legend_available: "Available",
+            legend_booked: "Booked",
+            legend_selected: "Selected (multiple allowed)",
+            col_hour: "Hour",
+            form_selected_slot: "Selected slots (click multiple hours to book a package)",
+            no_slot_placeholder: "Click a red time slot in the table above...",
+            form_name: "Full name",
+            form_email: "E-mail",
+            form_goal: "Learning goal",
+            goal_1: "Holiday / travel",
+            goal_2: "TV series & culture",
+            goal_3: "Partner / relocation",
+            goal_4: "From scratch / speaking",
+            form_notes: "Notes / Messenger",
+            form_submit: "Confirm booking",
+            packages: {
+                "1": { title: "Trial Lesson", sub: "We get to know each other, check your level, and plan your learning path." },
+                "2": { title: "Single Lesson", sub: "90 PLN / lesson — flexible learning at your own pace." },
+                "3": { title: "Single Lesson", sub: "100 PLN / lesson — a full hour of speaking and practice." },
+                "4": { title: "Monthly Package – 4 lessons", sub: "4 × 60 min (85 PLN / lesson) — most popular choice for a steady start and clear progress." }
+            }
+        },
+        tr: {
+            nav_about: "Hakkımda",
+            nav_how: "Nasıl çalışıyoruz",
+            nav_why: "Neden ben",
+            nav_pricing: "Fiyatlar",
+            nav_booking: "Rezervasyon",
+            hero_badge: "ONLINE TÜRKÇE DERSLERİ • BİREBİR",
+            hero_title: "Stressiz ve ezbersiz Türkçe öğrenimi.",
+            hero_desc: "Başlamak için hiçbir ön bilgiye ihtiyacın yok. Bana Messenger'dan yaz ya da uygun saati seç – hedeflerini konuşup ilk dersi planlayalım.",
+            hero_cta_primary: "Ders rezerve et",
+            hero_cta_secondary: "Fiyatları gör",
+            hero_quote: "“Zor sanılan dil aslında çok mantıklı — yeter ki doğru yerden yakala.”",
+            about_kicker: "HAKKIMDA",
+            about_title: "Merhaba! Ben Wiktoria",
+            about_body: "Sana Türkçenin göründüğü kadar zor olmadığını göstereceğim. Burada kuru dilbilgisi kurallarını ezberlemiyoruz. İlk günden itibaren hata yapmaktan korkmayacağın samimi bir ortamda yaşayan dile, pratik kalıplara ve rahat konuşmaya odaklanıyoruz. İster Türk dizilerine olan ilginden, ister tatil öncesi, ister taşınma planın için öğren; hızı ve materyalleri sana göre uyarlıyorum.",
+            for_whom_title: "Bu dersler tam sana göre, eğer:",
+            for_whom_1: "tatile gidiyorsan ve 'merhaba' ile 'teşekkür ederim'den fazlasını söylemek istiyorsan,",
+            for_whom_2: "Türk dizilerine kapıldıysan ve altyazısız ifadeleri, duyguları yakalamak istiyorsan,",
+            for_whom_3: "Türk partnerin veya arkadaşların varsa ya da seyahat / taşınma planlıyorsan,",
+            for_whom_4: "uygulamaları denediysen ama hâlâ tam cümle kurarak konuşmaktan çekiniyorsan.",
+            steps_kicker: "NASIL ÇALIŞIYORUZ?",
+            steps_title: "Sonuç veren sade bir sistem",
+            step_1_title: "Seviyeni belirliyoruz",
+            step_1_desc: "İlk derste tanışıyor, başlangıç noktanı görüyor ve senin için en önemli hedefleri netleştiriyoruz.",
+            step_2_title: "Hedef koyuyoruz",
+            step_2_desc: "Tatil, diziler, sevdiklerinle sohbet veya taşınma — konuları tamamen ihtiyaçlarına göre seçiyoruz.",
+            step_3_title: "1. dersten konuşma",
+            step_3_desc: "Kuru tablolar yerine günlük hayatta kullanılan doğal diyaloglar ve telaffuz pratiği yapıyoruz.",
+            step_4_title: "Özel materyaller",
+            step_4_desc: "Ders sonrasında notlar, kelime kartları ve ses kayıtlarıyla öğrendiklerini kolayca pekiştiriyorsun.",
+            why_kicker: "NEDEN BU DERSLER",
+            why_title: "Sana özel uyarlanmış eğitim",
+            why_1_title: "1. Stressiz atmosfer",
+            why_1_desc: "Not veya okul baskısı yok — hataları öğrenmenin doğal bir parçası olarak görüyoruz.",
+            why_2_title: "2. Pratik materyaller dahil",
+            why_2_desc: "Özel ders notları, bilgi kartları ve ses kayıtları alırsın; pahalı ders kitaplarına gerek kalmaz.",
+            why_3_title: "3. Kişisel plan",
+            why_3_desc: "Gerçekten ihtiyacın olan alanlara odaklanıyoruz (konuşma, pratik gramer, dinlediğini anlama).",
+            why_4_title: "4. Yaşayan dil ve kültür",
+            why_4_desc: "Sıradan kitaplarda bulunmayan günlük ifadeleri ve kültürel bağlamı öğrenirsin.",
+            pricing_kicker: "PAKETLER",
+            pricing_title: "Ders Ücretleri",
+            popular_badge: "En çok tercih edilen",
+            choose_btn: "Seç",
+            booking_kicker: "ONLINE REZERVASYON",
+            booking_title: "Ders süresini ve saati seç",
+            legend_available: "Uygun",
+            legend_booked: "Dolu",
+            legend_selected: "Seçili (birden fazla seçebilirsin)",
+            col_hour: "Saat",
+            form_selected_slot: "Seçilen saatler (paket için birden fazla saat seçebilirsin)",
+            no_slot_placeholder: "Yukarıdaki tablodan kırmızı bir saate tıkla...",
+            form_name: "Ad soyad",
+            form_email: "E-posta",
+            form_goal: "Öğrenme hedefin",
+            goal_1: "Tatil / seyahat",
+            goal_2: "Diziler ve kültür",
+            goal_3: "Partner / taşınma",
+            goal_4: "Sıfırdan / konuşma pratiği",
+            form_notes: "Notlar / Messenger",
+            form_submit: "Rezervasyonu onayla",
+            packages: {
+                "1": { title: "Deneme Dersi", sub: "Tanışıyoruz, seviyeni görüyoruz ve yol haritanı birlikte çiziyoruz." },
+                "2": { title: "Tekli Ders", sub: "90 PLN / ders — kendi hızında esnek öğrenme." },
+                "3": { title: "Tekli Ders", sub: "100 PLN / ders — tam bir saat konuşma ve pratik." },
+                "4": { title: "Aylık Paket – 4 ders", sub: "4 × 60 dk (85 PLN / ders) — düzenli başlangıç ve net ilerleme için en çok seçilen paket." }
+            }
+        }
+    };
+
+    function applyLanguage(lang) {
+        const targetLang = TRANSLATIONS[lang] ? lang : "pl";
+        const dict = TRANSLATIONS[targetLang];
+        document.documentElement.lang = targetLang;
+
+        try {
+            localStorage.setItem("turcze_lang", targetLang);
+        } catch (e) {}
+
+        document.querySelectorAll("[data-i18n]").forEach(function (el) {
+            const key = el.getAttribute("data-i18n");
+            if (key && Object.prototype.hasOwnProperty.call(dict, key)) {
+                el.textContent = dict[key];
+            }
+        });
+
+        document.querySelectorAll("[data-pkg-title]").forEach(function (el) {
+            const id = el.getAttribute("data-pkg-title");
+            if (id && dict.packages && dict.packages[id]) {
+                el.textContent = dict.packages[id].title;
+            }
+        });
+
+        document.querySelectorAll("[data-pkg-sub]").forEach(function (el) {
+            const id = el.getAttribute("data-pkg-sub");
+            if (id && dict.packages && dict.packages[id]) {
+                el.textContent = dict.packages[id].sub;
+            }
+        });
+
+        document.querySelectorAll(".lang-btn").forEach(function (btn) {
+            const isSelected = btn.getAttribute("data-lang") === targetLang;
+            btn.classList.toggle("btn-trpl", isSelected);
+            btn.classList.toggle("fw-bold", isSelected);
+            btn.classList.toggle("btn-outline-trpl", !isSelected);
+        });
+    }
+
+    window.setLanguage = applyLanguage;
+
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll(".lang-btn").forEach(function (btn) {
+            btn.addEventListener("click", function (ev) {
+                ev.preventDefault();
+                const lang = btn.getAttribute("data-lang");
+                applyLanguage(lang);
+            });
+        });
+
+        let savedLang = "pl";
+        try {
+            savedLang = localStorage.getItem("turcze_lang") || "pl";
+        } catch (e) {}
+        applyLanguage(savedLang);
+        renderSelectedSlots();
+    });
+
+    let selectedSlots = [];
+
+    window.toggleSlot = function (slotId, dateStr, startMinutes, startFormatted, endFormatted, duration) {
+        const endMinutes = startMinutes + duration;
+        const existingIdx = selectedSlots.findIndex(function (s) {
+            return s.date === dateStr && s.startMinutes === startMinutes;
+        });
+
+        if (existingIdx >= 0) {
+            selectedSlots.splice(existingIdx, 1);
+        } else {
+            const overlaps = selectedSlots.some(function (s) {
+                return s.date === dateStr && startMinutes < (s.startMinutes + s.durationMinutes) && endMinutes > s.startMinutes;
+            });
+            if (overlaps) {
+                alert("Ten przedział czasowy nakłada się na inną wybraną lekcję tego dnia.");
+                return;
+            }
+            selectedSlots.push({
+                slotId: slotId,
+                date: dateStr,
+                startMinutes: startMinutes,
+                startFormatted: startFormatted,
+                endFormatted: endFormatted,
+                durationMinutes: duration
+            });
+        }
+
+        renderSelectedSlots();
+    };
+
+    window.removeSlot = function (index) {
+        selectedSlots.splice(index, 1);
+        renderSelectedSlots();
+    };
+
+    function renderSelectedSlots() {
+        const container = document.getElementById("selectedSlotsContainer");
+        const hiddenInput = document.getElementById("selectedSlotsJson");
+        if (!container || !hiddenInput) return;
+
+        hiddenInput.value = JSON.stringify(selectedSlots.map(function (s) {
+            return {
+                slotId: s.slotId,
+                date: s.date,
+                startMinutes: s.startMinutes,
+                durationMinutes: s.durationMinutes
+            };
+        }));
+
+        document.querySelectorAll(".slot-choice-btn").forEach(function (btn) {
+            const bDate = btn.getAttribute("data-date");
+            const bStart = parseInt(btn.getAttribute("data-start"), 10);
+
+            const isCovered = selectedSlots.some(function (s) {
+                return s.date === bDate && bStart >= s.startMinutes && bStart < (s.startMinutes + s.durationMinutes);
+            });
+            btn.classList.toggle("btn-slot-selected", isCovered);
+        });
+
+        if (selectedSlots.length === 0) {
+            const currentLang = document.documentElement.lang || "pl";
+            const placeholderText = (TRANSLATIONS[currentLang] && TRANSLATIONS[currentLang].no_slot_placeholder)
+                || TRANSLATIONS.pl.no_slot_placeholder;
+            container.innerHTML = '<span class="text-muted small" id="noSlotPlaceholder">' + placeholderText + '</span>';
+            return;
+        }
+
+        container.innerHTML = selectedSlots.map(function (s, idx) {
+            return '<span class="badge bg-dark text-white px-3 py-2 rounded-pill d-inline-flex align-items-center gap-2">' +
+                '<span>' + s.date + ' • ' + s.startFormatted + '–' + s.endFormatted + ' (' + s.durationMinutes + ' min)</span>' +
+                '<button type="button" class="btn-close btn-close-white" style="font-size: 0.6rem;" onclick="removeSlot(' + idx + ')"></button>' +
+                '</span>';
+        }).join("");
+    }
+})();
+</script>

@@ -1,0 +1,26 @@
+﻿## .NET / Rider / Visual Studio
+bin/
+obj/
+out/
+.vs/
+.idea/
+*.user
+*.suo
+*.cache
+*.log
+*.bak
+*.pid
+*.seed
+*.orig
+*.nupkg
+*.snk
+*.db
+*.sqlite
+*.sqlite-journal
+
+appsettings.Development.json
+appsettings.*.local.json
+secrets.json
+
+.DS_Store
+Thumbs.db

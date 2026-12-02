@@ -1,0 +1,400 @@
+﻿@page
+@model TurczeZWiktoria.Pages.AdminModel
+@using TurczeZWiktoria.Models
+@{
+    ViewData["Title"] = "Panel Wiktorii — Plan Zajęć";
+    var today = DateOnly.FromDateTime(DateTime.Today);
+    var nowTime = TimeOnly.FromDateTime(DateTime.Now);
+
+    string DayLabel(DayOfWeek d) => d switch
+    {
+        DayOfWeek.Monday => "Poniedziałek",
+        DayOfWeek.Tuesday => "Wtorek",
+        DayOfWeek.Wednesday => "Środa",
+        DayOfWeek.Thursday => "Czwartek",
+        DayOfWeek.Friday => "Piątek",
+        DayOfWeek.Saturday => "Sobota",
+        DayOfWeek.Sunday => "Niedziela",
+        _ => d.ToString()
+    };
+
+    string ShortDayLabel(DayOfWeek d) => d switch
+    {
+        DayOfWeek.Monday => "PON",
+        DayOfWeek.Tuesday => "WT",
+        DayOfWeek.Wednesday => "ŚR",
+        DayOfWeek.Thursday => "CZW",
+        DayOfWeek.Friday => "PT",
+        DayOfWeek.Saturday => "SOB",
+        DayOfWeek.Sunday => "NIEDZ",
+        _ => d.ToString()
+    };
+
+    bool IsPastBooking(Booking b) =>
+        b.BookingDate < today || (b.BookingDate == today && b.EndTime < nowTime);
+
+    var totalCount = Model.Bookings.Count;
+    var confirmedCount = Model.Bookings.Count(b => b.IsConfirmed);
+    var pendingCount = Model.Bookings.Count(b => !b.IsConfirmed);
+}
+
+<style>
+    body {
+        background: #fffafa !important;
+        color: #18181b;
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+    .admin-card {
+        background: #ffffff;
+        border: 1px solid #fecdd3;
+        border-radius: 1.25rem;
+        box-shadow: 0 10px 25px rgba(200, 16, 46, 0.06);
+    }
+    .cal-table th, .cal-table td {
+        vertical-align: top;
+        min-width: 135px;
+        border-color: #ffe4e6 !important;
+    }
+    .cal-hour-col {
+        min-width: 72px !important;
+        width: 72px;
+        background: #fff1f2 !important;
+        color: #9f1239;
+        font-weight: 700;
+        text-align: center;
+    }
+    .cal-today-head {
+        background: #ffe4e6 !important;
+        color: #c8102e !important;
+    }
+    .lesson-pill {
+        border-radius: 0.65rem;
+        padding: 0.45rem 0.55rem;
+        margin-bottom: 0.35rem;
+        font-size: 0.78rem;
+        line-height: 1.3;
+        border-left: 4px solid;
+    }
+    .lesson-confirmed {
+        background: #f0fdf4;
+        border-color: #16a34a;
+        color: #14532d;
+    }
+    .lesson-pending {
+        background: #fefce8;
+        border-color: #eab308;
+        color: #713f12;
+    }
+    .lesson-past {
+        background: #f4f4f5;
+        border-color: #71717a;
+        color: #3f3f46;
+        opacity: 0.88;
+    }
+</style>
+
+@if (!Model.IsAuthenticated)
+{
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-5">
+                <div class="admin-card p-4 p-lg-5 text-center">
+                    <span class="badge bg-danger mb-2">PANEL ADMINA</span>
+                    <h1 class="h4 fw-bold mb-3">Türkçe z Wiktorią</h1>
+                    <p class="text-secondary small mb-4">Wpisz hasło administratora, aby zarządzać godzinami i planem zajęć.</p>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.LoginError))
+                    {
+                        <div class="alert alert-danger rounded-4 py-2 small">@Model.LoginError</div>
+                    }
+
+                    <form method="post" asp-page-handler="Login" class="text-start">
+                        <div class="mb-3">
+                            <label asp-for="AdminPasswordInput" class="form-label fw-medium">Hasło</label>
+                            <input asp-for="AdminPasswordInput" type="password" class="form-control border-danger-subtle" required autofocus />
+                        </div>
+                        <button type="submit" class="btn btn-danger w-100 fw-bold rounded-pill py-2">Zaloguj się</button>
+                    </form>
+
+                    <div class="mt-3">
+                        <a href="/" class="small text-secondary text-decoration-none">← Wróć na stronę główną</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="container-fluid px-3 px-lg-5 py-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+            <div>
+                <span class="badge bg-danger">ADMIN • WIKTORIA</span>
+                <h1 class="h3 fw-bold mt-1 mb-0">Plan zajęć i rezerwacje</h1>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="/" class="btn btn-outline-danger rounded-pill px-3">Wróć na stronę</a>
+                <form method="post" asp-page-handler="Logout" class="d-inline">
+                    <button type="submit" class="btn btn-dark rounded-pill px-3">Wyloguj</button>
+                </form>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.StatusMessage))
+        {
+            <div class="alert alert-success rounded-4">@Model.StatusMessage</div>
+        }
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger rounded-4">@Html.ValidationSummary()</div>
+        }
+
+        <!-- Özet Kartlar -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="admin-card p-3 d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="small text-secondary">Wszystkie lekcje (historia + plan)</div>
+                        <div class="h4 fw-bold mb-0">@totalCount</div>
+                    </div>
+                    <span class="badge bg-danger-subtle text-danger fs-6">Łącznie</span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="admin-card p-3 d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="small text-secondary">Potwierdzone (opłacone)</div>
+                        <div class="h4 fw-bold text-success mb-0">@confirmedCount</div>
+                    </div>
+                    <span class="badge bg-success-subtle text-success fs-6">Potwierdzone</span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="admin-card p-3 d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="small text-secondary">Oczekujące na BLIK</div>
+                        <div class="h4 fw-bold text-warning mb-0">@pendingCount</div>
+                    </div>
+                    <span class="badge bg-warning-subtle text-dark fs-6">Oczekuje</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 1. HAFTALIK GÖRSEL TAKVİM PLANI -->
+        <div class="admin-card p-4 mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                    <h2 class="h5 fw-bold text-danger mb-1">Kalendarz lekcji (Plan tygodniowy)</h2>
+                    <div class="small text-secondary">
+                        Tydzień: <strong>@Model.CalendarWeekDays.First().ToString("dd.MM.yyyy")</strong> – <strong>@Model.CalendarWeekDays.Last().ToString("dd.MM.yyyy")</strong>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <span class="badge bg-success-subtle text-success border border-success-subtle">Zielony: Potwierdzona</span>
+                    <span class="badge bg-warning-subtle text-dark border border-warning-subtle">Żółty: Czeka na BLIK</span>
+                    <span class="badge bg-secondary-subtle text-secondary border">Szary: Odbyta (przeszła)</span>
+                    <div class="btn-group ms-2">
+                        <a asp-page="/Admin" asp-route-WeekOffset="@(Model.WeekOffset - 1)" class="btn btn-sm btn-outline-danger">← Poprzedni</a>
+                        <a asp-page="/Admin" asp-route-WeekOffset="0" class="btn btn-sm btn-danger">Dziś</a>
+                        <a asp-page="/Admin" asp-route-WeekOffset="@(Model.WeekOffset + 1)" class="btn btn-sm btn-outline-danger">Następny →</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-bordered cal-table mb-0">
+                    <thead>
+                        <tr class="text-center">
+                            <th class="cal-hour-col">Godz.</th>
+                            @foreach (var d in Model.CalendarWeekDays)
+                            {
+                                var isToday = d == today;
+                                <th class="@(isToday ? "cal-today-head" : "bg-light")">
+                                    <div class="small fw-bold">@ShortDayLabel(d.DayOfWeek)</div>
+                                    <div>@d.ToString("dd.MM")</div>
+                                </th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var hour in Model.CalendarHours)
+                        {
+                            <tr>
+                                <td class="cal-hour-col">@($"{hour:D2}:00")</td>
+                                @foreach (var d in Model.CalendarWeekDays)
+                                {
+                                    var cellLessons = Model.Bookings
+                                        .Where(b => b.BookingDate == d && b.StartTime.Hour == hour)
+                                        .OrderBy(b => b.StartTime)
+                                        .ToList();
+
+                                    <td>
+                                        @foreach (var b in cellLessons)
+                                        {
+                                            var past = IsPastBooking(b);
+                                            var css = past ? "lesson-past" : (b.IsConfirmed ? "lesson-confirmed" : "lesson-pending");
+                                            <div class="lesson-pill @css">
+                                                <div class="fw-bold">@b.StartTime.ToString("HH:mm")–@b.EndTime.ToString("HH:mm") (@b.DurationMinutes')</div>
+                                                <div class="fw-semibold">@b.StudentName</div>
+                                                <div class="small opacity-75">@b.Goal</div>
+                                                <div class="mt-1">
+                                                    @if (past)
+                                                    {
+                                                        <span class="badge bg-secondary">Odbyta</span>
+                                                    }
+                                                    else if (b.IsConfirmed)
+                                                    {
+                                                        <span class="badge bg-success">Potwierdzona</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-warning text-dark">BLIK</span>
+                                                    }
+                                                </div>
+                                            </div>
+                                        }
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 2. TÜM DERSLER TABLOSU (GEÇMİŞ VE GELECEK HEPSİ LİSTE HALİNDE) -->
+        <div class="admin-card p-4 mb-4">
+            <h2 class="h5 fw-bold mb-3">Wszystkie zarezerwowane lekcje (przeszłe i przyszłe)</h2>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Termin</th>
+                            <th>Czas</th>
+                            <th>Uczeń</th>
+                            <th>E-mail / Cel</th>
+                            <th>Status</th>
+                            <th class="text-end">Akcje</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var b in Model.Bookings)
+                        {
+                            var past = IsPastBooking(b);
+                            <tr class="@(past ? "table-light text-muted" : "")">
+                                <td class="fw-semibold">
+                                    @b.BookingDate.ToString("yyyy-MM-dd") • @b.StartTime.ToString("HH:mm")–@b.EndTime.ToString("HH:mm")
+                                    @if (past)
+                                    {
+                                        <span class="badge bg-secondary ms-1">Miniona</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-primary-subtle text-primary ms-1">Nadchodząca</span>
+                                    }
+                                </td>
+                                <td><span class="badge bg-danger-subtle text-danger">@b.DurationMinutes min</span></td>
+                                <td class="fw-medium">@b.StudentName</td>
+                                <td>
+                                    <div class="small">@b.StudentEmail</div>
+                                    <div class="small text-muted">@b.Goal @(string.IsNullOrWhiteSpace(b.Notes) ? "" : $"• {b.Notes}")</div>
+                                </td>
+                                <td>
+                                    @if (b.IsConfirmed)
+                                    {
+                                        <span class="badge bg-success">Potwierdzona</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark">Oczekuje na BLIK</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-1">
+                                        @if (!b.IsConfirmed)
+                                        {
+                                            <form method="post" asp-page-handler="ConfirmBooking" class="d-inline">
+                                                <input type="hidden" name="id" value="@b.Id" />
+                                                <button type="submit" class="btn btn-sm btn-success rounded-pill px-3 fw-semibold">
+                                                    Potwierdź
+                                                </button>
+                                            </form>
+                                        }
+                                        <form method="post" asp-page-handler="CancelBooking" class="d-inline"
+                                              onsubmit="return confirm('Anulować tę rezerwację i odblokować termin?');">
+                                            <input type="hidden" name="id" value="@b.Id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+                                                Anuluj
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 3. HAFTALIK MÜSAİTLİK EKLEME VE LİSTELEME -->
+        <div class="admin-card p-4 mb-4">
+            <h2 class="h5 fw-bold text-danger mb-3">Dodaj stały dzień i przedział godzinowy (powtarza się co tydzień)</h2>
+            <form method="post" asp-page-handler="AddSlot" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label asp-for="NewDayOfWeek" class="form-label fw-medium">Dzień tygodnia</label>
+                    <select asp-for="NewDayOfWeek" class="form-select border-danger-subtle">
+                        <option value="Monday">Poniedziałek</option>
+                        <option value="Tuesday">Wtorek</option>
+                        <option value="Wednesday">Środa</option>
+                        <option value="Thursday">Czwartek</option>
+                        <option value="Friday">Piątek</option>
+                        <option value="Saturday">Sobota</option>
+                        <option value="Sunday">Niedziela</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="NewStartTime" class="form-label fw-medium">Od godziny</label>
+                    <input asp-for="NewStartTime" type="time" class="form-control border-danger-subtle" required />
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="NewEndTime" class="form-label fw-medium">Do godziny</label>
+                    <input asp-for="NewEndTime" type="time" class="form-control border-danger-subtle" required />
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-danger w-100 fw-bold rounded-pill">Dodaj</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="admin-card p-4">
+            <h2 class="h5 fw-bold mb-3">Aktywne godziny w każdym tygodniu</h2>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Dzień tygodnia</th>
+                            <th>Godziny</th>
+                            <th class="text-end">Akcja</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var s in Model.Slots)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@DayLabel(s.DayOfWeek)</td>
+                                <td>@AvailableSlot.FormatMinutes(s.StartMinutes) – @AvailableSlot.FormatMinutes(s.EndMinutes)</td>
+                                <td class="text-end">
+                                    <form method="post" asp-page-handler="DeleteSlot" class="d-inline">
+                                        <input type="hidden" name="id" value="@s.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">Usuń</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
