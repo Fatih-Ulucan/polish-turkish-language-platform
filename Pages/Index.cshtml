@@ -64,11 +64,15 @@
         background-color: var(--trpl-red);
         color: #ffffff;
     }
-    .btn-slot-booked {
-        background-color: #cbd5e1;
-        border-color: #94a3b8;
-        color: #475569;
+    .btn-slot-booked,
+    .btn-slot-booked:disabled,
+    .btn-slot-booked[disabled] {
+        background-color: #6c757d !important;
+        border-color: #6c757d !important;
+        color: #ffffff !important;
+        opacity: 1 !important;
         cursor: not-allowed;
+        font-weight: 700;
     }
     .btn-slot-selected {
         background-color: #1e293b !important;
