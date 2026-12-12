@@ -150,7 +150,6 @@ else
             <div class="alert alert-danger rounded-4">@Html.ValidationSummary()</div>
         }
 
-        <!-- Özet Kartlar -->
         <div class="row g-3 mb-4">
             <div class="col-md-4">
                 <div class="admin-card p-3 d-flex justify-content-between align-items-center">
@@ -181,7 +180,6 @@ else
             </div>
         </div>
 
-        <!-- 1. HAFTALIK GÖRSEL TAKVİM PLANI -->
         <div class="admin-card p-4 mb-4">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <div>
@@ -263,7 +261,6 @@ else
             </div>
         </div>
 
-        <!-- 2. TÜM DERSLER TABLOSU (GEÇMİŞ VE GELECEK HEPSİ LİSTE HALİNDE) -->
         <div class="admin-card p-4 mb-4">
             <h2 class="h5 fw-bold mb-3">Wszystkie zarezerwowane lekcje (przeszłe i przyszłe)</h2>
             <div class="table-responsive">
@@ -337,7 +334,6 @@ else
             </div>
         </div>
 
-        <!-- 3. HAFTALIK MÜSAİTLİK EKLEME VE LİSTELEME -->
         <div class="admin-card p-4 mb-4">
             <h2 class="h5 fw-bold text-danger mb-3">Dodaj stały dzień i przedział godzinowy (powtarza się co tydzień)</h2>
             <form method="post" asp-page-handler="AddSlot" class="row g-3 align-items-end">
@@ -397,16 +393,15 @@ else
             </div>
         </div>
 
-        <!-- 4. ÖĞRENCİ YORUMLARI YÖNETİMİ (EKLEME, DÜZENLEME, TARİH, DERS SAYISI, SİLME) -->
         <div class="admin-card p-4">
-            <h2 class="h5 fw-bold text-danger mb-3">Opinie uczniów (Dodawanie, edycja daty i liczby lekcji, usuwanie)</h2>
+            <h2 class="h5 fw-bold text-danger mb-3">Opinie uczniów (Dodawanie, edycja, usuwanie)</h2>
 
             <form method="post" asp-page-handler="AddReview" class="row g-3 align-items-end mb-4 pb-4 border-bottom">
-                <div class="col-md-3">
+                <div class="col-md-4">
                     <label class="form-label fw-medium small">Imię ucznia</label>
                     <input type="text" name="authorName" class="form-control form-control-sm border-danger-subtle" required />
                 </div>
-                <div class="col-md-2">
+                <div class="col-md-3">
                     <label class="form-label fw-medium small">Ocena</label>
                     <select name="rating" class="form-select form-select-sm border-danger-subtle">
                         <option value="5" selected>5 ★</option>
@@ -416,13 +411,9 @@ else
                         <option value="1">1 ★</option>
                     </select>
                 </div>
-                <div class="col-md-2">
+                <div class="col-md-3">
                     <label class="form-label fw-medium small">Liczba lekcji</label>
                     <input type="number" name="lessonsTaken" min="0" max="500" value="1" class="form-control form-control-sm border-danger-subtle" required />
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label fw-medium small">Data opinii</label>
-                    <input type="date" name="reviewDate" value="@DateTime.UtcNow.ToString("yyyy-MM-dd")" class="form-control form-control-sm border-danger-subtle" required />
                 </div>
                 <div class="col-md-2">
                     <button type="submit" class="btn btn-sm btn-danger w-100 fw-bold rounded-pill">Dodaj opinię</button>
@@ -437,11 +428,10 @@ else
                 <table class="table table-bordered align-middle small mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th style="min-width: 140px;">Uczeń</th>
-                            <th style="width: 90px;">Ocena</th>
-                            <th style="width: 110px;">Lekcje</th>
-                            <th style="width: 155px;">Data</th>
-                            <th style="min-width: 240px;">Treść opinii</th>
+                            <th style="min-width: 150px;">Uczeń</th>
+                            <th style="width: 95px;">Ocena</th>
+                            <th style="width: 115px;">Lekcje</th>
+                            <th style="min-width: 280px;">Treść opinii</th>
                             <th style="width: 90px;" class="text-center">Widoczna</th>
                             <th style="width: 155px;" class="text-end">Akcje</th>
                         </tr>
@@ -473,13 +463,6 @@ else
                                            value="@item.LessonsTaken"
                                            min="0"
                                            max="500"
-                                           class="form-control form-control-sm" />
-                                </td>
-                                <td>
-                                    <input type="date"
-                                           form="edit-review-@item.Id"
-                                           name="reviewDate"
-                                           value="@item.ReviewDate.ToString("yyyy-MM-dd")"
                                            class="form-control form-control-sm" />
                                 </td>
                                 <td>

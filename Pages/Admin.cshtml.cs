@@ -178,7 +178,6 @@ public class AdminModel : PageModel
         string authorName,
         int rating,
         int lessonsTaken,
-        DateTime reviewDate,
         string comment)
     {
         if (!CheckAuth()) return RedirectToPage();
@@ -191,16 +190,12 @@ public class AdminModel : PageModel
             return Page();
         }
 
-        var normalizedDate = reviewDate == default
-            ? DateTime.UtcNow
-            : DateTime.SpecifyKind(reviewDate.Date, DateTimeKind.Utc);
-
         _context.Reviews.Add(new Review
         {
             AuthorName = authorName.Trim(),
             Rating = Math.Clamp(rating, 1, 5),
             LessonsTaken = Math.Max(0, lessonsTaken),
-            ReviewDate = normalizedDate,
+            ReviewDate = DateTime.UtcNow,
             Comment = comment.Trim(),
             IsPublished = true
         });
@@ -215,7 +210,6 @@ public class AdminModel : PageModel
         string authorName,
         int rating,
         int lessonsTaken,
-        DateTime reviewDate,
         string comment,
         bool isPublished = false)
     {
@@ -229,9 +223,6 @@ public class AdminModel : PageModel
 
             review.Rating = Math.Clamp(rating, 1, 5);
             review.LessonsTaken = Math.Max(0, lessonsTaken);
-
-            if (reviewDate != default)
-                review.ReviewDate = DateTime.SpecifyKind(reviewDate.Date, DateTimeKind.Utc);
 
             if (!string.IsNullOrWhiteSpace(comment))
                 review.Comment = comment.Trim();
@@ -273,8 +264,7 @@ public class AdminModel : PageModel
             .ToListAsync();
 
         Reviews = await _context.Reviews
-            .OrderByDescending(r => r.ReviewDate)
-            .ThenByDescending(r => r.Id)
+            .OrderByDescending(r => r.Id)
             .ToListAsync();
 
         var today = DateOnly.FromDateTime(DateTime.Today);
