@@ -367,7 +367,7 @@ else
             </form>
         </div>
 
-        <div class="admin-card p-4">
+        <div class="admin-card p-4 mb-4">
             <h2 class="h5 fw-bold mb-3">Aktywne godziny w każdym tygodniu</h2>
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
@@ -389,6 +389,128 @@ else
                                         <input type="hidden" name="id" value="@s.Id" />
                                         <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">Usuń</button>
                                     </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 4. ÖĞRENCİ YORUMLARI YÖNETİMİ (EKLEME, DÜZENLEME, TARİH, DERS SAYISI, SİLME) -->
+        <div class="admin-card p-4">
+            <h2 class="h5 fw-bold text-danger mb-3">Opinie uczniów (Dodawanie, edycja daty i liczby lekcji, usuwanie)</h2>
+
+            <form method="post" asp-page-handler="AddReview" class="row g-3 align-items-end mb-4 pb-4 border-bottom">
+                <div class="col-md-3">
+                    <label class="form-label fw-medium small">Imię ucznia</label>
+                    <input type="text" name="authorName" class="form-control form-control-sm border-danger-subtle" required />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-medium small">Ocena</label>
+                    <select name="rating" class="form-select form-select-sm border-danger-subtle">
+                        <option value="5" selected>5 ★</option>
+                        <option value="4">4 ★</option>
+                        <option value="3">3 ★</option>
+                        <option value="2">2 ★</option>
+                        <option value="1">1 ★</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-medium small">Liczba lekcji</label>
+                    <input type="number" name="lessonsTaken" min="0" max="500" value="1" class="form-control form-control-sm border-danger-subtle" required />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-medium small">Data opinii</label>
+                    <input type="date" name="reviewDate" value="@DateTime.UtcNow.ToString("yyyy-MM-dd")" class="form-control form-control-sm border-danger-subtle" required />
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-sm btn-danger w-100 fw-bold rounded-pill">Dodaj opinię</button>
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-medium small">Treść opinii</label>
+                    <textarea name="comment" rows="2" class="form-control form-control-sm border-danger-subtle" required></textarea>
+                </div>
+            </form>
+
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle small mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="min-width: 140px;">Uczeń</th>
+                            <th style="width: 90px;">Ocena</th>
+                            <th style="width: 110px;">Lekcje</th>
+                            <th style="width: 155px;">Data</th>
+                            <th style="min-width: 240px;">Treść opinii</th>
+                            <th style="width: 90px;" class="text-center">Widoczna</th>
+                            <th style="width: 155px;" class="text-end">Akcje</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Reviews)
+                        {
+                            <tr>
+                                <td>
+                                    <input type="text"
+                                           form="edit-review-@item.Id"
+                                           name="authorName"
+                                           value="@item.AuthorName"
+                                           class="form-control form-control-sm"
+                                           required />
+                                </td>
+                                <td>
+                                    <select form="edit-review-@item.Id" name="rating" class="form-select form-select-sm">
+                                        @for (int s = 5; s >= 1; s--)
+                                        {
+                                            <option value="@s" selected="@(item.Rating == s ? "selected" : null)">@s ★</option>
+                                        }
+                                    </select>
+                                </td>
+                                <td>
+                                    <input type="number"
+                                           form="edit-review-@item.Id"
+                                           name="lessonsTaken"
+                                           value="@item.LessonsTaken"
+                                           min="0"
+                                           max="500"
+                                           class="form-control form-control-sm" />
+                                </td>
+                                <td>
+                                    <input type="date"
+                                           form="edit-review-@item.Id"
+                                           name="reviewDate"
+                                           value="@item.ReviewDate.ToString("yyyy-MM-dd")"
+                                           class="form-control form-control-sm" />
+                                </td>
+                                <td>
+                                    <textarea form="edit-review-@item.Id"
+                                              name="comment"
+                                              rows="2"
+                                              class="form-control form-control-sm"
+                                              required>@item.Comment</textarea>
+                                </td>
+                                <td class="text-center">
+                                    <input type="checkbox"
+                                           form="edit-review-@item.Id"
+                                           name="isPublished"
+                                           value="true"
+                                           class="form-check-input"
+                                           checked="@(item.IsPublished ? "checked" : null)" />
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-1">
+                                        <form id="edit-review-@item.Id" method="post" asp-page-handler="UpdateReview" class="d-inline">
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <button type="submit" class="btn btn-sm btn-success rounded-pill px-2">Zapisz</button>
+                                        </form>
+                                        <form method="post"
+                                              asp-page-handler="DeleteReview"
+                                              class="d-inline"
+                                              onsubmit="return confirm('Na pewno usunąć tę opinię?');">
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-2">Usuń</button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                         }

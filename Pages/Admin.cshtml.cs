@@ -33,6 +33,7 @@ public class AdminModel : PageModel
 
     public List<AvailableSlot> Slots { get; set; } = [];
     public List<Booking> Bookings { get; set; } = [];
+    public List<Review> Reviews { get; set; } = [];
     public List<DateOnly> CalendarWeekDays { get; set; } = [];
     public List<int> CalendarHours { get; set; } = [];
 
@@ -173,6 +174,91 @@ public class AdminModel : PageModel
         return Page();
     }
 
+    public async Task<IActionResult> OnPostAddReviewAsync(
+        string authorName,
+        int rating,
+        int lessonsTaken,
+        DateTime reviewDate,
+        string comment)
+    {
+        if (!CheckAuth()) return RedirectToPage();
+
+        if (string.IsNullOrWhiteSpace(authorName) || string.IsNullOrWhiteSpace(comment))
+        {
+            ModelState.AddModelError(string.Empty, "Podaj imię ucznia oraz treść opinii.");
+            IsAuthenticated = true;
+            await LoadDataAsync();
+            return Page();
+        }
+
+        var normalizedDate = reviewDate == default
+            ? DateTime.UtcNow
+            : DateTime.SpecifyKind(reviewDate.Date, DateTimeKind.Utc);
+
+        _context.Reviews.Add(new Review
+        {
+            AuthorName = authorName.Trim(),
+            Rating = Math.Clamp(rating, 1, 5),
+            LessonsTaken = Math.Max(0, lessonsTaken),
+            ReviewDate = normalizedDate,
+            Comment = comment.Trim(),
+            IsPublished = true
+        });
+
+        await _context.SaveChangesAsync();
+        StatusMessage = "Dodano nową opinię ucznia.";
+        return RedirectToPage(new { WeekOffset });
+    }
+
+    public async Task<IActionResult> OnPostUpdateReviewAsync(
+        int id,
+        string authorName,
+        int rating,
+        int lessonsTaken,
+        DateTime reviewDate,
+        string comment,
+        bool isPublished = false)
+    {
+        if (!CheckAuth()) return RedirectToPage();
+
+        var review = await _context.Reviews.FindAsync(id);
+        if (review is not null)
+        {
+            if (!string.IsNullOrWhiteSpace(authorName))
+                review.AuthorName = authorName.Trim();
+
+            review.Rating = Math.Clamp(rating, 1, 5);
+            review.LessonsTaken = Math.Max(0, lessonsTaken);
+
+            if (reviewDate != default)
+                review.ReviewDate = DateTime.SpecifyKind(reviewDate.Date, DateTimeKind.Utc);
+
+            if (!string.IsNullOrWhiteSpace(comment))
+                review.Comment = comment.Trim();
+
+            review.IsPublished = isPublished;
+            await _context.SaveChangesAsync();
+            StatusMessage = $"Zaktualizowano opinię #{id}.";
+        }
+
+        return RedirectToPage(new { WeekOffset });
+    }
+
+    public async Task<IActionResult> OnPostDeleteReviewAsync(int id)
+    {
+        if (!CheckAuth()) return RedirectToPage();
+
+        var review = await _context.Reviews.FindAsync(id);
+        if (review is not null)
+        {
+            _context.Reviews.Remove(review);
+            await _context.SaveChangesAsync();
+            StatusMessage = $"Usunięto opinię #{id}.";
+        }
+
+        return RedirectToPage(new { WeekOffset });
+    }
+
     private async Task LoadDataAsync()
     {
         Slots = await _context.AvailableSlots
@@ -184,6 +270,11 @@ public class AdminModel : PageModel
         Bookings = await _context.Bookings
             .OrderByDescending(b => b.BookingDate)
             .ThenBy(b => b.StartTime)
+            .ToListAsync();
+
+        Reviews = await _context.Reviews
+            .OrderByDescending(r => r.ReviewDate)
+            .ThenByDescending(r => r.Id)
             .ToListAsync();
 
         var today = DateOnly.FromDateTime(DateTime.Today);

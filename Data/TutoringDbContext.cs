@@ -9,11 +9,10 @@ public class TutoringDbContext : DbContext
 
     public DbSet<PricingPackage> PricingPackages => Set<PricingPackage>();
     public DbSet<LessonInquiry> LessonInquiries => Set<LessonInquiry>();
-
     public DbSet<AvailableSlot> AvailableSlots => Set<AvailableSlot>();
-    
     public DbSet<Booking> Bookings => Set<Booking>();
-    
+    public DbSet<Review> Reviews => Set<Review>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<PricingPackage>().HasData(

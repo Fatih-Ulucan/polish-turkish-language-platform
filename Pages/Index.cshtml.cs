@@ -44,6 +44,7 @@ public class IndexModel : PageModel
     public List<DateOnly> WeekDays { get; set; } = [];
     public List<int> HalfHourRows { get; set; } = [];
     public List<SlotOptionItem> QuarterSlots { get; set; } = [];
+    public List<Review> Reviews { get; set; } = [];
 
     [BindProperty(SupportsGet = true)]
     public int SelectedDuration { get; set; } = 60;
@@ -66,6 +67,24 @@ public class IndexModel : PageModel
     [BindProperty]
     public string? Notes { get; set; }
 
+    [BindProperty]
+    public string NewReviewName { get; set; } = string.Empty;
+
+    [BindProperty]
+    public int NewReviewLessonsTaken { get; set; } = 1;
+
+    [BindProperty]
+    public int NewReviewRating { get; set; } = 5;
+
+    [BindProperty]
+    public string NewReviewComment { get; set; } = string.Empty;
+
+    [TempData]
+    public string? ReviewSuccessMessage { get; set; }
+
+    [TempData]
+    public string? ReviewErrorMessage { get; set; }
+
     public string? BookingSuccessMessage { get; set; }
     public string? BookingErrorMessage { get; set; }
 
@@ -75,6 +94,32 @@ public class IndexModel : PageModel
             SelectedDuration = 60;
 
         await LoadPageDataAsync(SelectedDuration, WeekOffset);
+    }
+
+    public async Task<IActionResult> OnPostAddReviewAsync()
+    {
+        if (SelectedDuration is not (30 or 45 or 60))
+            SelectedDuration = 60;
+
+        if (string.IsNullOrWhiteSpace(NewReviewName) || string.IsNullOrWhiteSpace(NewReviewComment))
+        {
+            ReviewErrorMessage = "Wypełnij imię oraz treść opinii.";
+            return Redirect($"/?SelectedDuration={SelectedDuration}&WeekOffset={WeekOffset}#opinie");
+        }
+
+        _context.Reviews.Add(new Review
+        {
+            AuthorName = NewReviewName.Trim(),
+            LessonsTaken = Math.Max(0, NewReviewLessonsTaken),
+            Rating = Math.Clamp(NewReviewRating, 1, 5),
+            Comment = NewReviewComment.Trim(),
+            ReviewDate = DateTime.UtcNow,
+            IsPublished = true
+        });
+
+        await _context.SaveChangesAsync();
+        ReviewSuccessMessage = "Dziękujemy! Twoja opinia została zapisana.";
+        return Redirect($"/?SelectedDuration={SelectedDuration}&WeekOffset={WeekOffset}#opinie");
     }
 
     public async Task<IActionResult> OnPostBookAsync()
@@ -206,6 +251,12 @@ public class IndexModel : PageModel
     {
         Packages = await _context.PricingPackages
             .OrderBy(p => p.SortOrder)
+            .ToListAsync();
+
+        Reviews = await _context.Reviews
+            .Where(r => r.IsPublished)
+            .OrderByDescending(r => r.ReviewDate)
+            .ThenByDescending(r => r.Id)
             .ToListAsync();
 
         var today = DateOnly.FromDateTime(DateTime.Today);

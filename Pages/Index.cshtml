@@ -93,7 +93,6 @@ var weekEnd = Model.WeekDays.LastOrDefault();
         color: var(--trpl-red);
     }
 
-    /* Modern Takvim Izgarası (Referans Görsel Stili) */
     .cal-box-wrap {
         border: 1px solid #e2e8f0;
         border-radius: 0.9rem;
@@ -200,7 +199,6 @@ var weekEnd = Model.WeekDays.LastOrDefault();
         cursor: not-allowed;
     }
 
-    /* Siyah Yüzen Baloncuk (Tooltip) */
     .cal-floating-tooltip {
         position: fixed;
         z-index: 9999;
@@ -233,7 +231,6 @@ var weekEnd = Model.WeekDays.LastOrDefault();
         border-color: transparent transparent transparent #1c1917;
     }
 
-    /* Lejant rozetleri */
     .legend-dot {
         display: inline-block;
         width: 14px;
@@ -259,7 +256,6 @@ var weekEnd = Model.WeekDays.LastOrDefault();
         background-color: var(--cal-selected);
     }
 
-    /* Öğrenci Yorum Kartları ve Yıldız Seçici */
     .review-card {
         background: linear-gradient(180deg, #ffffff 0%, #fff9fa 100%);
         border: 1px solid var(--trpl-border);
@@ -718,13 +714,66 @@ var weekEnd = Model.WeekDays.LastOrDefault();
     <section id="opinie" class="container py-5">
         <div class="text-center mb-5">
             <span class="text-trpl-red fw-bold text-uppercase small" data-i18n="reviews_kicker">OPINIE UCZNIÓW</span>
-            <h2 class="fw-bold mt-1 text-dark" data-i18n="reviews_title">Co mówią osoby, które już się uczą</h2>
+            <h2 class="fw-bold mt-1 text-dark" data-i18n="reviews_title">Opinie osób, które odbyły lekcje</h2>
             <p class="text-secondary mt-2 mx-auto" style="max-width: 620px;" data-i18n="reviews_subtitle">
-                Prawdziwe wrażenia z lekcji, swobodnych rozmów i praktycznych materiałów.
+                Wrażenia uczniów po zajęciach — możesz również dodać własną opinię poniżej.
             </p>
         </div>
 
-        <div id="reviewsGrid" class="row row-cols-1 row-cols-md-3 g-4 mb-5"></div>
+        @if (!string.IsNullOrWhiteSpace(Model.ReviewSuccessMessage))
+        {
+            <div class="alert alert-success rounded-4">@Model.ReviewSuccessMessage</div>
+        }
+        @if (!string.IsNullOrWhiteSpace(Model.ReviewErrorMessage))
+        {
+            <div class="alert alert-danger rounded-4">@Model.ReviewErrorMessage</div>
+        }
+
+        @if (Model.Reviews != null && Model.Reviews.Any())
+        {
+            <div id="reviewsGrid" class="row row-cols-1 row-cols-md-3 g-4 mb-5">
+                @foreach (var item in Model.Reviews)
+                {
+                    var safeStars = Math.Clamp(item.Rating, 1, 5);
+                    var initial = string.IsNullOrWhiteSpace(item.AuthorName) ? "?" : item.AuthorName.Trim().Substring(0, 1).ToUpperInvariant();
+                    <div class="col">
+                        <div class="review-card p-4 h-100 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div class="review-stars" aria-label="@safeStars out of 5 stars">
+                                        @for (int s = 1; s <= 5; s++)
+                                        {
+                                            <i class="bi @(s <= safeStars ? "bi-star-fill" : "bi-star")"></i>
+                                        }
+                                    </div>
+                                    <span class="review-quote-mark">&ldquo;</span>
+                                </div>
+
+                                <div class="d-flex flex-wrap align-items-center gap-2 mb-3 small">
+                                    <span class="badge trpl-badge rounded-pill px-2 py-1 fw-semibold">
+                                        <i class="bi bi-mortarboard-fill me-1"></i>
+                                        <span>@item.LessonsTaken</span>
+                                        <span data-i18n="review_lessons_label">ukończonych lekcji</span>
+                                    </span>
+                                    <span class="text-muted">
+                                        <i class="bi bi-calendar3 me-1"></i>@item.ReviewDate.ToString("dd.MM.yyyy")
+                                    </span>
+                                </div>
+
+                                <p class="text-dark mb-4 lh-base">&ldquo;@item.Comment&rdquo;</p>
+                            </div>
+
+                            <div class="d-flex align-items-center gap-2 pt-2 border-top border-danger-subtle">
+                                <span class="badge bg-danger text-white rounded-circle d-inline-flex align-items-center justify-content-center fw-bold" style="width:32px;height:32px;">
+                                    @initial
+                                </span>
+                                <span class="fw-bold small text-dark">@item.AuthorName</span>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
 
         <div class="trpl-card p-4 p-lg-5">
             <div class="row g-4 align-items-start">
@@ -734,18 +783,23 @@ var weekEnd = Model.WeekDays.LastOrDefault();
                     </span>
                     <h3 class="h4 fw-bold text-dark mt-1" data-i18n="review_form_title">Byłeś/aś na lekcji? Podziel się wrażeniami</h3>
                     <p class="small text-secondary mb-0" data-i18n="review_form_desc">
-                        Wybierz liczbę gwiazdek, wpisz swoje imię i kilka słów o zajęciach. Twoja opinia pojawi się od razu na liście.
+                        Wybierz liczbę gwiazdek, wpisz swoje imię, liczbę lekcji oraz kilka słów o zajęciach.
                     </p>
                 </div>
 
                 <div class="col-lg-8">
-                    <form id="reviewForm" class="row g-3">
-                        <div class="col-md-6">
-                            <label for="reviewerName" class="form-label fw-medium" data-i18n="review_label_name">Imię</label>
-                            <input type="text" id="reviewerName" class="form-control border-danger-subtle" required />
+                    <form method="post" asp-page-handler="AddReview" id="reviewForm" class="row g-3">
+                        <div class="col-md-5">
+                            <label asp-for="NewReviewName" class="form-label fw-medium" data-i18n="review_label_name">Imię</label>
+                            <input asp-for="NewReviewName" id="reviewerName" class="form-control border-danger-subtle" required />
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col-md-3">
+                            <label asp-for="NewReviewLessonsTaken" class="form-label fw-medium" data-i18n="review_label_lessons">Liczba lekcji</label>
+                            <input asp-for="NewReviewLessonsTaken" type="number" min="0" max="500" value="1" class="form-control border-danger-subtle" required />
+                        </div>
+
+                        <div class="col-md-4">
                             <label class="form-label fw-medium d-block" data-i18n="review_label_rating">Ocena</label>
                             <div class="star-picker d-inline-flex align-items-center gap-1 py-1" id="starPicker" role="radiogroup" aria-label="Rating">
                                 <button type="button" class="star-pick-btn active" data-value="1" aria-label="1 star"><i class="bi bi-star-fill"></i></button>
@@ -755,19 +809,16 @@ var weekEnd = Model.WeekDays.LastOrDefault();
                                 <button type="button" class="star-pick-btn active" data-value="5" aria-label="5 stars"><i class="bi bi-star-fill"></i></button>
                                 <span class="ms-2 small fw-bold text-dark" id="ratingValueLabel">5.0 / 5</span>
                             </div>
-                            <input type="hidden" id="reviewerRating" value="5" />
+                            <input asp-for="NewReviewRating" type="hidden" id="reviewerRating" value="5" />
                         </div>
 
                         <div class="col-12">
-                            <label for="reviewerComment" class="form-label fw-medium" data-i18n="review_label_comment">Twój komentarz</label>
-                            <textarea id="reviewerComment" rows="3" class="form-control border-danger-subtle" required></textarea>
+                            <label asp-for="NewReviewComment" class="form-label fw-medium" data-i18n="review_label_comment">Twój komentarz</label>
+                            <textarea asp-for="NewReviewComment" id="reviewerComment" rows="3" class="form-control border-danger-subtle" required></textarea>
                         </div>
 
-                        <div class="col-12 d-flex flex-wrap align-items-center justify-content-between gap-3">
-                            <span class="small text-success fw-semibold d-none" id="reviewSuccessMsg" data-i18n="review_added_msg">
-                                Dziękujemy! Twoja opinia została dodana.
-                            </span>
-                            <button type="submit" class="btn btn-trpl fw-bold px-4 py-2 rounded-pill ms-auto" data-i18n="review_submit_btn">
+                        <div class="col-12 d-flex justify-content-end">
+                            <button type="submit" class="btn btn-trpl fw-bold px-4 py-2 rounded-pill" data-i18n="review_submit_btn">
                                 Wyślij opinię
                             </button>
                         </div>
@@ -794,7 +845,10 @@ var weekEnd = Model.WeekDays.LastOrDefault();
 <script>
     (function () {
         const SELECTED_DURATION = @Model.SelectedDuration;
-        const REVIEWS_STORAGE_KEY = "turcze_custom_reviews_v1";
+
+        try {
+            localStorage.removeItem("turcze_custom_reviews_v1");
+        } catch (e) {}
 
         const TRANSLATIONS = {
             pl: {
@@ -867,23 +921,19 @@ var weekEnd = Model.WeekDays.LastOrDefault();
                 form_notes: "Uwagi / Messenger",
                 form_submit: "Potwierdź rezerwację",
                 reviews_kicker: "OPINIE UCZNIÓW",
-                reviews_title: "Co mówią osoby, które już się uczą",
-                reviews_subtitle: "Prawdziwe wrażenia z lekcji, swobodnych rozmów i praktycznych materiałów.",
+                reviews_title: "Opinie osób, które odbyły lekcje",
+                reviews_subtitle: "Wrażenia uczniów po zajęciach — możesz również dodać własną opinię poniżej.",
+                review_lessons_label: "ukończonych lekcji",
                 review_form_badge: "DODAJ OPINIĘ",
                 review_form_title: "Byłeś/aś na lekcji? Podziel się wrażeniami",
-                review_form_desc: "Wybierz liczbę gwiazdek, wpisz swoje imię i kilka słów o zajęciach. Twoja opinia pojawi się od razu na liście.",
+                review_form_desc: "Wybierz liczbę gwiazdek, wpisz swoje imię, liczbę lekcji oraz kilka słów o zajęciach.",
                 review_label_name: "Imię",
+                review_label_lessons: "Liczba lekcji",
                 review_label_rating: "Ocena",
                 review_label_comment: "Twój komentarz",
                 review_submit_btn: "Wyślij opinię",
-                review_added_msg: "Dziękujemy! Twoja opinia została dodana.",
                 review_placeholder_name: "np. Kasia",
                 review_placeholder_comment: "Napisz, jak przebiegały zajęcia...",
-                default_reviews: [
-                    { name: "Kasia M.", rating: 5, text: "Bałam się mówić po turecku, ale już na drugich zajęciach układałam całe zdania. Świetna atmosfera i super notatki!" },
-                    { name: "Marek K.", rating: 5, text: "Przygotowywałem się do wyjazdu do Stambułu. Zamiast nudnej gramatyki dostałem żywy język, który naprawdę przydał się na miejscu." },
-                    { name: "Zeynep A.", rating: 5, text: "Çok keyifli ve akıcı dersler oluyor. Wiktoria her detayı sabırla açıklıyor, özgüvenim ciddi şekilde arttı." }
-                ],
                 packages: {
                     "1": { title: "Lekcja próbna", sub: "Poznajemy się, sprawdzamy Twój start i ustalamy plan działania." },
                     "2": { title: "Pojedyncze zajęcia", sub: "90 PLN / lekcja — elastyczna forma nauki w Twoim tempie." },
@@ -961,23 +1011,19 @@ var weekEnd = Model.WeekDays.LastOrDefault();
                 form_notes: "Notes / Messenger",
                 form_submit: "Confirm booking",
                 reviews_kicker: "STUDENT REVIEWS",
-                reviews_title: "What learners say about the lessons",
-                reviews_subtitle: "Real impressions from 1-on-1 sessions, natural conversation, and practical notes.",
+                reviews_title: "Reviews from learners",
+                reviews_subtitle: "Feedback from students after lessons — you can also add your own review below.",
+                review_lessons_label: "lessons completed",
                 review_form_badge: "LEAVE A REVIEW",
                 review_form_title: "Had a lesson? Share your experience",
-                review_form_desc: "Pick your star rating, enter your name, and write a few words. Your review appears right away.",
+                review_form_desc: "Pick your star rating, enter your name, lesson count, and write a few words.",
                 review_label_name: "Your name",
+                review_label_lessons: "Lessons taken",
                 review_label_rating: "Rating",
                 review_label_comment: "Your comment",
                 review_submit_btn: "Post review",
-                review_added_msg: "Thank you! Your review has been published.",
                 review_placeholder_name: "e.g. Alex",
                 review_placeholder_comment: "Share how your lessons went...",
-                default_reviews: [
-                    { name: "Alex P.", rating: 5, text: "I used to freeze up when speaking Turkish, yet after a couple of sessions I was already forming full sentences with ease." },
-                    { name: "Elena R.", rating: 5, text: "Great pacing, zero pressure, and practical flashcards after every class. Easily the most enjoyable language learning I've done." },
-                    { name: "Emre T.", rating: 5, text: "Super friendly atmosphere and structured guidance. Makes learning feel natural from the very first lesson." }
-                ],
                 packages: {
                     "1": { title: "Trial Lesson", sub: "We get to know each other, check your level, and plan your learning path." },
                     "2": { title: "Single Lesson", sub: "90 PLN / lesson — flexible learning at your own pace." },
@@ -1056,22 +1102,18 @@ var weekEnd = Model.WeekDays.LastOrDefault();
                 form_submit: "Rezervasyonu onayla",
                 reviews_kicker: "ÖĞRENCİ YORUMLARI",
                 reviews_title: "Ders alanların yorumları",
-                reviews_subtitle: "Birebir dersler, akıcı konuşma pratiği ve özel ders notları hakkında gerçek geri bildirimler.",
+                reviews_subtitle: "Dersler sonrası geri bildirimler — aşağıdan kendi yorumunu da ekleyebilirsin.",
+                review_lessons_label: "ders aldı",
                 review_form_badge: "YORUM BIRAK",
                 review_form_title: "Derse katıldın mı? Deneyimini paylaş",
-                review_form_desc: "Yıldız puanını seç, adını yaz ve derslerle ilgili düşüncelerini paylaş. Yorumun hemen listeye eklensin.",
+                review_form_desc: "Yıldız puanını seç, adını, aldığı ders sayısını ve düşüncelerini yaz.",
                 review_label_name: "Adın",
+                review_label_lessons: "Alınan ders sayısı",
                 review_label_rating: "Puan",
                 review_label_comment: "Yorumun",
                 review_submit_btn: "Yorumu gönder",
-                review_added_msg: "Teşekkürler! Yorumun listeye eklendi.",
                 review_placeholder_name: "ör. Deniz",
                 review_placeholder_comment: "Derslerin nasıl geçtiğini yaz...",
-                default_reviews: [
-                    { name: "Deniz K.", rating: 5, text: "Türkçe konuşurken çok çekiniyordum ama kısa sürede çekinmeden cümle kurmaya başladım. Notlar ve materyaller harika." },
-                    { name: "Karolina W.", rating: 5, text: "Bezstresowa atmosfera i bardzo praktyczne słownictwo. Każda lekcja daje realne poczucie postępu." },
-                    { name: "Burak Y.", rating: 5, text: "Hem sabırlı hem de motive edici bir anlatım var. Kısa zamanda konuşma akıcılığım gözle görülür şekilde gelişti." }
-                ],
                 packages: {
                     "1": { title: "Deneme Dersi", sub: "Tanışıyoruz, seviyeni görüyoruz ve yol haritanı birlikte çiziyoruz." },
                     "2": { title: "Tekli Ders", sub: "90 PLN / ders — kendi hızında esnek öğrenme." },
@@ -1086,71 +1128,10 @@ var weekEnd = Model.WeekDays.LastOrDefault();
             return TRANSLATIONS[lang] || TRANSLATIONS.pl;
         }
 
-        function escapeHtml(str) {
-            return String(str)
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;")
-                .replace(/'/g, "&#039;");
-        }
-
-        function getAllReviews() {
-            const dict = getCurrentDict();
-            const baseList = Array.isArray(dict.default_reviews) ? dict.default_reviews : [];
-            let customList = [];
-            try {
-                customList = JSON.parse(localStorage.getItem(REVIEWS_STORAGE_KEY) || "[]");
-                if (!Array.isArray(customList)) customList = [];
-            } catch (e) {
-                customList = [];
-            }
-            return customList.concat(baseList);
-        }
-
-        function renderStarsHtml(rating) {
-            const safeRating = Math.max(1, Math.min(5, parseInt(rating, 10) || 5));
-            let html = '<div class="review-stars" aria-label="' + safeRating + ' out of 5 stars">';
-            for (let i = 1; i <= 5; i++) {
-                html += i <= safeRating ? '<i class="bi bi-star-fill"></i>' : '<i class="bi bi-star"></i>';
-            }
-            html += '</div>';
-            return html;
-        }
-
-        function renderReviews() {
-            const grid = document.getElementById("reviewsGrid");
-            if (!grid) return;
-
-            const items = getAllReviews();
-            grid.innerHTML = items.map(function (item) {
-                const initial = escapeHtml((item.name || "?").trim().charAt(0).toUpperCase() || "?");
-                return '<div class="col">' +
-                    '<div class="review-card p-4 h-100 d-flex flex-column justify-content-between">' +
-                    '<div>' +
-                    '<div class="d-flex justify-content-between align-items-center mb-2">' +
-                    renderStarsHtml(item.rating) +
-                    '<span class="review-quote-mark">&ldquo;</span>' +
-                    '</div>' +
-                    '<p class="text-dark mb-4 lh-base">&ldquo;' + escapeHtml(item.text) + '&rdquo;</p>' +
-                    '</div>' +
-                    '<div class="d-flex align-items-center gap-2 pt-2 border-top border-danger-subtle">' +
-                    '<span class="badge bg-danger text-white rounded-circle d-inline-flex align-items-center justify-content-center fw-bold" style="width:32px;height:32px;">' +
-                    initial +
-                    '</span>' +
-                    '<span class="fw-bold small text-dark">' + escapeHtml(item.name) + '</span>' +
-                    '</div>' +
-                    '</div>' +
-                    '</div>';
-            }).join("");
-        }
-
-        function bindReviewForm() {
+        function bindReviewStars() {
             const pickerButtons = document.querySelectorAll(".star-pick-btn");
             const ratingInput = document.getElementById("reviewerRating");
             const ratingLabel = document.getElementById("ratingValueLabel");
-            const form = document.getElementById("reviewForm");
-            const successMsg = document.getElementById("reviewSuccessMsg");
 
             function paintStars(val, isHover) {
                 const numeric = parseInt(val, 10) || 5;
@@ -1175,45 +1156,6 @@ var weekEnd = Model.WeekDays.LastOrDefault();
                     paintStars(chosen, false);
                 });
             });
-
-            if (form) {
-                form.addEventListener("submit", function (ev) {
-                    ev.preventDefault();
-                    const nameEl = document.getElementById("reviewerName");
-                    const commentEl = document.getElementById("reviewerComment");
-                    const name = nameEl ? nameEl.value.trim() : "";
-                    const comment = commentEl ? commentEl.value.trim() : "";
-                    const rating = ratingInput ? (parseInt(ratingInput.value, 10) || 5) : 5;
-
-                    if (!name || !comment) return;
-
-                    let existing = [];
-                    try {
-                        existing = JSON.parse(localStorage.getItem(REVIEWS_STORAGE_KEY) || "[]");
-                        if (!Array.isArray(existing)) existing = [];
-                    } catch (e) {
-                        existing = [];
-                    }
-
-                    existing.unshift({ name: name, rating: rating, text: comment });
-                    try {
-                        localStorage.setItem(REVIEWS_STORAGE_KEY, JSON.stringify(existing));
-                    } catch (e) {}
-
-                    form.reset();
-                    if (ratingInput) ratingInput.value = 5;
-                    if (ratingLabel) ratingLabel.textContent = "5.0 / 5";
-                    paintStars(5, false);
-                    renderReviews();
-
-                    if (successMsg) {
-                        successMsg.classList.remove("d-none");
-                        setTimeout(function () {
-                            successMsg.classList.add("d-none");
-                        }, 4000);
-                    }
-                });
-            }
         }
 
         function formatWeekRange(dict) {
@@ -1288,8 +1230,6 @@ var weekEnd = Model.WeekDays.LastOrDefault();
                 btn.classList.toggle("fw-bold", isSelected);
                 btn.classList.toggle("btn-outline-trpl", !isSelected);
             });
-
-            renderReviews();
         }
 
         window.setLanguage = applyLanguage;
@@ -1484,7 +1424,7 @@ var weekEnd = Model.WeekDays.LastOrDefault();
             } catch (e) {}
             applyLanguage(savedLang);
             bindCalendarInteractions();
-            bindReviewForm();
+            bindReviewStars();
             renderSelectedSlots();
         });
     })();
