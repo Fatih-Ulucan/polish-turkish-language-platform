@@ -6,7 +6,6 @@ ViewData["Title"] = "Türkçe z Wiktorią — Język turecki bez stresu";
 var messengerUrl = "https://m.me/wika.andziak";
 var gmailUrl = "mailto:trwiktoria71@gmail.com";
 var heroImgSrc = "/images/wiktoria-hero.jpg";
-var aboutImgSrc = "/images/wiktoria-about.jpg";
 var vibeImgSrc = "/images/turkey-vibe.jpg";
 var weekStart = Model.WeekDays.FirstOrDefault();
 var weekEnd = Model.WeekDays.LastOrDefault();
@@ -400,10 +399,7 @@ var weekEnd = Model.WeekDays.LastOrDefault();
     <section id="o-mnie" class="container py-5">
         <div class="trpl-card p-4 p-lg-5">
             <div class="row g-4 align-items-center">
-                <div class="col-lg-5 text-center">
-                    <img src="@aboutImgSrc" alt="Wiktoria" class="img-fluid trpl-photo" style="max-height: 460px; width: 100%;" />
-                </div>
-                <div class="col-lg-7">
+                <div class="col-12">
                     <span class="text-trpl-red fw-bold text-uppercase small" data-i18n="about_kicker">O MNIE</span>
                     <h2 class="fw-bold mt-1 mb-3 text-dark" data-i18n="about_title">Cześć! Jestem Wiktoria</h2>
                     <p class="text-secondary lh-lg" data-i18n="about_body">
@@ -950,13 +946,18 @@ var weekEnd = Model.WeekDays.LastOrDefault();
     </section>
 
     <div class="fixed-bottom trpl-bottom-bar py-2">
-        <div class="container d-flex justify-content-center gap-3">
-            <a href="@messengerUrl" target="_blank" rel="noopener noreferrer" class="btn btn-trpl rounded-pill px-4 fw-semibold">
-                <i class="bi bi-messenger me-1"></i> Messenger
-            </a>
-            <a href="@gmailUrl" class="btn btn-dark rounded-pill px-4 fw-semibold">
-                <i class="bi bi-envelope-fill me-1"></i> Gmail
-            </a>
+        <div class="container d-flex flex-column flex-sm-row align-items-center justify-content-center gap-2 gap-sm-3">
+            <span class="small text-secondary text-center mb-0" data-i18n="bottom_quick_note">
+                Masz pytania? Napisz śmiało — albo wybierz wolny termin w kalendarzu.
+            </span>
+            <div class="d-flex justify-content-center gap-2 gap-sm-3 flex-shrink-0">
+                <a href="@messengerUrl" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-trpl rounded-pill px-4 fw-semibold">
+                    <i class="bi bi-messenger me-1"></i> Messenger
+                </a>
+                <a href="@gmailUrl" class="btn btn-sm btn-dark rounded-pill px-4 fw-semibold">
+                    <i class="bi bi-envelope-fill me-1"></i> Gmail
+                </a>
+            </div>
         </div>
     </div>
 </div>
@@ -1071,6 +1072,7 @@ var weekEnd = Model.WeekDays.LastOrDefault();
                 faq_a3: "Po rezerwacji terminu ustalamy szczegóły płatności — wygodnie przez BLIK lub przelew na konto (zarówno za pojedynczą lekcję, jak i za pakiet). Wszystko wyjaśniam jasno przed startem.",
                 faq_q4: "Czy po lekcjach są obowiązkowe prace domowe?",
                 faq_a4: "Nie ma szkolnych ocen ani przymusu. Po zajęciach dostajesz przejrzyste notatki, fiszki i materiały do powtórki, które możesz przejrzeć w swoim tempie — choć nawet kilka minut krótkiego kontaktu z językiem między lekcjami daje świetne efekty.",
+                bottom_quick_note: "Masz pytania? Napisz śmiało — albo wybierz wolny termin w kalendarzu.",
                 packages: {
                     "1": { title: "Lekcja próbna", sub: "Poznajemy się, sprawdzamy Twój start i ustalamy plan działania." },
                     "2": { title: "Pojedyncze zajęcia", sub: "90 PLN / lekcja — elastyczna forma nauki w Twoim tempie." },
@@ -1177,6 +1179,7 @@ var weekEnd = Model.WeekDays.LastOrDefault();
                 faq_a3: "Once you book a time slot, we arrange payment details — conveniently via BLIK or bank transfer (for single lessons as well as packages). Everything is clear before we start.",
                 faq_q4: "Are there mandatory homework assignments between lessons?",
                 faq_a4: "No school grades or pressure. After each class you receive clear notes, flashcards, and review materials to go through at your own pace — though even a few minutes of light exposure between sessions helps a lot.",
+                bottom_quick_note: "Questions? Feel free to message me — or pick an open slot in the calendar.",
                 packages: {
                     "1": { title: "Trial Lesson", sub: "We get to know each other, check your level, and plan your learning path." },
                     "2": { title: "Single Lesson", sub: "90 PLN / lesson — flexible learning at your own pace." },
@@ -1283,6 +1286,7 @@ var weekEnd = Model.WeekDays.LastOrDefault();
                 faq_a3: "Rezervasyon sonrasında ödeme detaylarını netleştiriyoruz — BLIK veya banka havalesiyle (hem tekli ders hem de paket için) kolayca ödeyebilirsin. Başlamadan önce her şey açıkça konuşulur.",
                 faq_q4: "Ders dışında zorunlu ödev var mı?",
                 faq_a4: "Okul notu veya zorunluluk yok. Ders sonrasında kendi hızında tekrar edebileceğin düzenli notlar, bilgi kartları ve materyaller paylaşıyorum; dersler arasında günde birkaç dakikalık ufak tekrarlar bile çok fayda sağlar.",
+                bottom_quick_note: "Soruların varsa çekinmeden yazabilirsin — ya da takvimden uygun saati seçebilirsin.",
                 packages: {
                     "1": { title: "Deneme Dersi", sub: "Tanışıyoruz, seviyeni görüyoruz ve yol haritanı birlikte çiziyoruz." },
                     "2": { title: "Tekli Ders", sub: "90 PLN / ders — kendi hızında esnek öğrenme." },
