@@ -294,6 +294,35 @@ var weekEnd = Model.WeekDays.LastOrDefault();
     .star-pick-btn:hover {
         transform: scale(1.15);
     }
+
+    .faq-accordion .accordion-item {
+        background: #ffffff;
+        border: 1px solid var(--trpl-border);
+        border-radius: 1rem !important;
+        margin-bottom: 0.85rem;
+        overflow: hidden;
+        box-shadow: 0 6px 18px rgba(200, 16, 46, 0.04);
+    }
+    .faq-accordion .accordion-button {
+        background: #ffffff;
+        color: var(--trpl-ink);
+        font-weight: 600;
+        padding: 1.05rem 1.25rem;
+        box-shadow: none !important;
+    }
+    .faq-accordion .accordion-button:not(.collapsed) {
+        background: #fff5f6;
+        color: var(--trpl-red-dark);
+    }
+    .faq-accordion .accordion-button::after {
+        filter: hue-rotate(320deg);
+    }
+    .faq-accordion .accordion-body {
+        color: #52525b;
+        line-height: 1.65;
+        padding: 1rem 1.25rem 1.15rem;
+        background: #ffffff;
+    }
 </style>
 
 <div class="pb-5 mb-5">
@@ -329,6 +358,7 @@ var weekEnd = Model.WeekDays.LastOrDefault();
                     <li class="nav-item"><a class="nav-link text-dark" href="#cennik" data-i18n="nav_pricing">Cennik</a></li>
                     <li class="nav-item"><a class="nav-link text-dark" href="#rezerwacja" data-i18n="nav_booking">Rezerwacja</a></li>
                     <li class="nav-item"><a class="nav-link text-dark" href="#opinie" data-i18n="nav_reviews">Opinie</a></li>
+                    <li class="nav-item"><a class="nav-link text-dark" href="#faq" data-i18n="nav_faq">FAQ</a></li>
                 </ul>
             </div>
         </div>
@@ -851,6 +881,74 @@ var weekEnd = Model.WeekDays.LastOrDefault();
         </div>
     </section>
 
+    <section id="faq" class="container py-5">
+        <div class="text-center mb-5">
+            <span class="text-trpl-red fw-bold text-uppercase small" data-i18n="faq_kicker">PYTANIA I ODPOWIEDZI</span>
+            <h2 class="fw-bold mt-1 text-dark" data-i18n="faq_title">Najczęściej zadawane pytania</h2>
+            <p class="text-secondary mt-2 mx-auto" style="max-width: 620px;" data-i18n="faq_subtitle">
+                Krótkie odpowiedzi na najważniejsze kwestie przed pierwszą lekcją.
+            </p>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-lg-9">
+                <div class="accordion faq-accordion" id="faqAccordion">
+                    <div class="accordion-item">
+                        <h3 class="accordion-header" id="faqHeading1">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse1" aria-expanded="true" aria-controls="faqCollapse1" data-i18n="faq_q1">
+                                Na jakiej platformie odbywają się lekcje?
+                            </button>
+                        </h3>
+                        <div id="faqCollapse1" class="accordion-collapse collapse show" aria-labelledby="faqHeading1" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body" data-i18n="faq_a1">
+                                Zajęcia prowadzę online 1 na 1 na wygodnym dla Ciebie komunikatorze — najczęściej na Google Meet, Zoomie lub Discordzie. Wystarczy stabilny internet, mikrofon oraz notatnik lub tablet.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <h3 class="accordion-header" id="faqHeading2">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse2" aria-expanded="false" aria-controls="faqCollapse2" data-i18n="faq_q2">
+                                Nie znam w ogóle tureckiego — czy mogę zacząć od zera?
+                            </button>
+                        </h3>
+                        <div id="faqCollapse2" class="accordion-collapse collapse" aria-labelledby="faqHeading2" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body" data-i18n="faq_a2">
+                                Oczywiście! Większość osób zaczyna zupełnie od podstaw. Zaczynamy spokojnie od wymowy, prostych zwrotów i logiki języka, dzięki czemu już od pierwszych zajęć układasz własne zdania bez stresu.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <h3 class="accordion-header" id="faqHeading3">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse3" aria-expanded="false" aria-controls="faqCollapse3" data-i18n="faq_q3">
+                                Jak wygląda płatność za lekcje lub pakiet?
+                            </button>
+                        </h3>
+                        <div id="faqCollapse3" class="accordion-collapse collapse" aria-labelledby="faqHeading3" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body" data-i18n="faq_a3">
+                                Po rezerwacji terminu ustalamy szczegóły płatności — wygodnie przez BLIK lub przelew na konto (zarówno za pojedynczą lekcję, jak i za pakiet). Wszystko wyjaśniam jasno przed startem.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <h3 class="accordion-header" id="faqHeading4">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse4" aria-expanded="false" aria-controls="faqCollapse4" data-i18n="faq_q4">
+                                Czy po lekcjach są obowiązkowe prace domowe?
+                            </button>
+                        </h3>
+                        <div id="faqCollapse4" class="accordion-collapse collapse" aria-labelledby="faqHeading4" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body" data-i18n="faq_a4">
+                                Nie ma szkolnych ocen ani przymusu. Po zajęciach dostajesz przejrzyste notatki, fiszki i materiały do powtórki, które możesz przejrzeć w swoim tempie — choć nawet kilka minut krótkiego kontaktu z językiem między lekcjami daje świetne efekty.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <div class="fixed-bottom trpl-bottom-bar py-2">
         <div class="container d-flex justify-content-center gap-3">
             <a href="@messengerUrl" target="_blank" rel="noopener noreferrer" class="btn btn-trpl rounded-pill px-4 fw-semibold">
@@ -881,6 +979,7 @@ var weekEnd = Model.WeekDays.LastOrDefault();
                 nav_pricing: "Cennik",
                 nav_booking: "Rezerwacja",
                 nav_reviews: "Opinie",
+                nav_faq: "FAQ",
                 hero_badge: "LEKCJE TURECKIEGO ONLINE • 1 NA 1",
                 hero_title: "Język turecki bez stresu i wkuwania na pamięć.",
                 hero_desc: "Nie musisz mieć żadnej wiedzy na start. Napisz do mnie na Messengerze lub zarezerwuj dogodny termin – pogadamy o Twoich celach i dobierzemy wygodny czas na pierwszą lekcję.",
@@ -961,6 +1060,17 @@ var weekEnd = Model.WeekDays.LastOrDefault();
                 review_submit_btn: "Wyślij opinię",
                 review_placeholder_name: "np. Kasia",
                 review_placeholder_comment: "Napisz, jak przebiegały zajęcia...",
+                faq_kicker: "PYTANIA I ODPOWIEDZI",
+                faq_title: "Najczęściej zadawane pytania",
+                faq_subtitle: "Krótkie odpowiedzi na najważniejsze kwestie przed pierwszą lekcją.",
+                faq_q1: "Na jakiej platformie odbywają się lekcje?",
+                faq_a1: "Zajęcia prowadzę online 1 na 1 na wygodnym dla Ciebie komunikatorze — najczęściej na Google Meet, Zoomie lub Discordzie. Wystarczy stabilny internet, mikrofon oraz notatnik lub tablet.",
+                faq_q2: "Nie znam w ogóle tureckiego — czy mogę zacząć od zera?",
+                faq_a2: "Oczywiście! Większość osób zaczyna zupełnie od podstaw. Zaczynamy spokojnie od wymowy, prostych zwrotów i logiki języka, dzięki czemu już od pierwszych zajęć układasz własne zdania bez stresu.",
+                faq_q3: "Jak wygląda płatność za lekcje lub pakiet?",
+                faq_a3: "Po rezerwacji terminu ustalamy szczegóły płatności — wygodnie przez BLIK lub przelew na konto (zarówno za pojedynczą lekcję, jak i za pakiet). Wszystko wyjaśniam jasno przed startem.",
+                faq_q4: "Czy po lekcjach są obowiązkowe prace domowe?",
+                faq_a4: "Nie ma szkolnych ocen ani przymusu. Po zajęciach dostajesz przejrzyste notatki, fiszki i materiały do powtórki, które możesz przejrzeć w swoim tempie — choć nawet kilka minut krótkiego kontaktu z językiem między lekcjami daje świetne efekty.",
                 packages: {
                     "1": { title: "Lekcja próbna", sub: "Poznajemy się, sprawdzamy Twój start i ustalamy plan działania." },
                     "2": { title: "Pojedyncze zajęcia", sub: "90 PLN / lekcja — elastyczna forma nauki w Twoim tempie." },
@@ -975,6 +1085,7 @@ var weekEnd = Model.WeekDays.LastOrDefault();
                 nav_pricing: "Pricing",
                 nav_booking: "Booking",
                 nav_reviews: "Reviews",
+                nav_faq: "FAQ",
                 hero_badge: "ONLINE TURKISH LESSONS • 1-ON-1",
                 hero_title: "Turkish without stress or rote memorization.",
                 hero_desc: "You don't need any prior knowledge to start. Message me on Messenger or book a convenient slot – we'll talk about your goals and schedule your first lesson.",
@@ -1055,6 +1166,17 @@ var weekEnd = Model.WeekDays.LastOrDefault();
                 review_submit_btn: "Post review",
                 review_placeholder_name: "e.g. Alex",
                 review_placeholder_comment: "Share how your lessons went...",
+                faq_kicker: "QUESTIONS & ANSWERS",
+                faq_title: "Frequently asked questions",
+                faq_subtitle: "Quick answers to common questions before your first lesson.",
+                faq_q1: "Which platform are the lessons held on?",
+                faq_a1: "Classes take place online 1-on-1 on whichever platform suits you best — usually Google Meet, Zoom, or Discord. A steady internet connection, a microphone, and a notebook or tablet are all you need.",
+                faq_q2: "I don't know any Turkish — can I start from scratch?",
+                faq_a2: "Of course! Most students start completely from zero. We begin gently with pronunciation, everyday phrases, and the logic of the language so you can form your own sentences without stress from the very first lessons.",
+                faq_q3: "How does payment work for single lessons or packages?",
+                faq_a3: "Once you book a time slot, we arrange payment details — conveniently via BLIK or bank transfer (for single lessons as well as packages). Everything is clear before we start.",
+                faq_q4: "Are there mandatory homework assignments between lessons?",
+                faq_a4: "No school grades or pressure. After each class you receive clear notes, flashcards, and review materials to go through at your own pace — though even a few minutes of light exposure between sessions helps a lot.",
                 packages: {
                     "1": { title: "Trial Lesson", sub: "We get to know each other, check your level, and plan your learning path." },
                     "2": { title: "Single Lesson", sub: "90 PLN / lesson — flexible learning at your own pace." },
@@ -1069,6 +1191,7 @@ var weekEnd = Model.WeekDays.LastOrDefault();
                 nav_pricing: "Fiyatlar",
                 nav_booking: "Rezervasyon",
                 nav_reviews: "Yorumlar",
+                nav_faq: "SSS",
                 hero_badge: "ONLINE TÜRKÇE DERSLERİ • BİREBİR",
                 hero_title: "Stressiz ve ezbersiz Türkçe öğrenimi.",
                 hero_desc: "Başlamak için hiçbir ön bilgiye ihtiyacın yok. Bana Messenger'dan yaz ya da uygun saati seç – hedeflerini konuşup ilk dersi planlayalım.",
@@ -1149,6 +1272,17 @@ var weekEnd = Model.WeekDays.LastOrDefault();
                 review_submit_btn: "Yorumu gönder",
                 review_placeholder_name: "ör. Deniz",
                 review_placeholder_comment: "Derslerin nasıl geçtiğini yaz...",
+                faq_kicker: "SORULAR VE CEVAPLAR",
+                faq_title: "Sıkça sorulan sorular",
+                faq_subtitle: "İlk dersten önce en çok merak edilen konulara kısa yanıtlar.",
+                faq_q1: "Dersler hangi platformda yapılıyor?",
+                faq_a1: "Dersleri birebir olarak sana en uygun platformda yapıyoruz — genellikle Google Meet, Zoom veya Discord üzerinden. Düzenli internet, mikrofon ve bir defter ya da tablet yeterli.",
+                faq_q2: "Hiç Türkçe bilmiyorum, sıfırdan başlayabilir miyim?",
+                faq_a2: "Elbette! Çoğu öğrenci tamamen sıfırdan başlıyor. Telaffuz, günlük kalıplar ve dilin mantığıyla stressiz bir şekilde ilerleyip ilk derslerden itibaren kendi cümlelerini kurmaya başlıyoruz.",
+                faq_q3: "Ödeme nasıl yapılıyor?",
+                faq_a3: "Rezervasyon sonrasında ödeme detaylarını netleştiriyoruz — BLIK veya banka havalesiyle (hem tekli ders hem de paket için) kolayca ödeyebilirsin. Başlamadan önce her şey açıkça konuşulur.",
+                faq_q4: "Ders dışında zorunlu ödev var mı?",
+                faq_a4: "Okul notu veya zorunluluk yok. Ders sonrasında kendi hızında tekrar edebileceğin düzenli notlar, bilgi kartları ve materyaller paylaşıyorum; dersler arasında günde birkaç dakikalık ufak tekrarlar bile çok fayda sağlar.",
                 packages: {
                     "1": { title: "Deneme Dersi", sub: "Tanışıyoruz, seviyeni görüyoruz ve yol haritanı birlikte çiziyoruz." },
                     "2": { title: "Tekli Ders", sub: "90 PLN / ders — kendi hızında esnek öğrenme." },
