@@ -578,6 +578,32 @@ var weekEnd = Model.WeekDays.LastOrDefault();
                 </div>
             </div>
 
+            <div class="p-3 p-md-4 mb-4 rounded-4 border border-danger-subtle" style="background: #fff9fa;">
+                <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="rounded-circle bg-danger-subtle text-trpl-red d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width: 42px; height: 42px; font-size: 1.15rem;">
+                            <i class="bi bi-shield-check"></i>
+                        </div>
+                        <div>
+                            <h3 class="h6 fw-bold text-dark mb-1" data-i18n="rules_box_title">
+                                Zasady odwoływania i przekładania lekcji
+                            </h3>
+                            <p class="small text-secondary mb-0" data-i18n="rules_box_body">
+                                Wypadła nagła sprawa albo gorzej się czujesz? Daj znać minimum 8 godzin przed lekcją, a bezpłatnie przeniesiemy termin na inną godzinę. W razie nagłych sytuacji zdrowotnych zawsze podchodzimy po ludzku.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 flex-shrink-0">
+                        <span class="badge trpl-badge rounded-pill px-3 py-2 fw-semibold" data-i18n="rules_badge_1">
+                            Zmiana do 8h wcześniej
+                        </span>
+                        <span class="badge bg-white text-dark border rounded-pill px-3 py-2 fw-semibold" data-i18n="rules_badge_2">
+                            Szybki kontakt
+                        </span>
+                    </div>
+                </div>
+            </div>
+
             @if (!string.IsNullOrWhiteSpace(Model.BookingSuccessMessage))
             {
             <div class="alert alert-success rounded-4">@Model.BookingSuccessMessage</div>
@@ -900,6 +926,10 @@ var weekEnd = Model.WeekDays.LastOrDefault();
                 legend_selected: "Wybrana (możesz wybrać kilka)",
                 btn_today: "Dziś",
                 tz_label: "Europa/Warszawa",
+                rules_box_title: "Zasady odwoływania i przekładania lekcji",
+                rules_box_body: "Wypadła nagła sprawa albo gorzej się czujesz? Daj znać minimum 8 godzin przed lekcją, a bezpłatnie przeniesiemy termin na inną godzinę. W razie nagłych sytuacji zdrowotnych zawsze podchodzimy po ludzku.",
+                rules_badge_1: "Zmiana do 8h wcześniej",
+                rules_badge_2: "Szybki kontakt",
                 tooltip_empty: "Brak wolnego terminu",
                 tooltip_booked: "Zarezerwowane przez innego ucznia",
                 tooltip_book_prefix: "Zarezerwuj w godz.",
@@ -990,6 +1020,10 @@ var weekEnd = Model.WeekDays.LastOrDefault();
                 legend_selected: "Selected (multiple allowed)",
                 btn_today: "Today",
                 tz_label: "Europe/Warsaw",
+                rules_box_title: "Lesson cancellation & rescheduling policy",
+                rules_box_body: "Something unexpected came up or you're feeling unwell? Let me know at least 8 hours before the lesson and we'll reschedule at no extra cost. For sudden health issues, we always stay flexible and understanding.",
+                rules_badge_1: "Free reschedule up to 8h prior",
+                rules_badge_2: "Direct & human approach",
                 tooltip_empty: "No available time slot",
                 tooltip_booked: "Booked by another student",
                 tooltip_book_prefix: "Book between",
@@ -1080,6 +1114,10 @@ var weekEnd = Model.WeekDays.LastOrDefault();
                 legend_selected: "Seçili (birden fazla seçebilirsin)",
                 btn_today: "Bugün",
                 tz_label: "Avrupa/Varşova",
+                rules_box_title: "Ders iptal ve erteleme kuralları",
+                rules_box_body: "Acil bir işin mi çıktı ya da kendini iyi hissetmiyor musun? Dersten en az 8 saat önce haber verirsen saati ücretsiz olarak başka bir zamana taşıyabiliriz. Beklenmedik sağlık durumlarında her zaman anlayışlı ve esnek yaklaşıyoruz.",
+                rules_badge_1: "8 saat öncesine kadar erteleme",
+                rules_badge_2: "Esnek ve anlayışlı yaklaşım",
                 tooltip_empty: "Uygun saat dilimi yok",
                 tooltip_booked: "Başka bir öğrenci programladı",
                 tooltip_book_suffix: "tarihleri arasında rezervasyon yapın",
